@@ -30,8 +30,8 @@ function initFromURL() {
   if (currentSearch) {
     pageTitle.textContent = `Hasil: "${currentSearch}"`;
   } else if (currentRanking) {
-    const labels = { '24h': 'Trending 24 Jam', '3d': 'Trending 3 Hari', '7d': 'Trending 1 Minggu' };
-    pageTitle.textContent = labels[currentRanking] || 'Trending';
+    const labels = { '24h': 'Populer · 24 Jam', '3d': 'Populer · 3 Hari', '7d': 'Populer · 1 Minggu' };
+    pageTitle.textContent = labels[currentRanking] || 'Populer';
   } else {
     pageTitle.textContent = 'Video Terbaru';
   }

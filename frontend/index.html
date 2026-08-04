@@ -49,14 +49,18 @@
         <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">TweetVid</span>
       </a>
 
-      <!-- Desktop Nav (Home + Ranking periods — diisi JS) -->
-      <nav class="hidden sm:flex items-center gap-1 overflow-x-auto scrollbar-hide flex-1" id="desktopNav">
+      <!-- Desktop Nav (Terbaru + Populer) -->
+      <nav class="hidden sm:flex items-center gap-1 flex-1" id="desktopNav">
         <a href="/" id="homeLink"
           class="shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all border border-blue-500/50 bg-zinc-700/60 text-white">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg>
           <span>Terbaru</span>
         </a>
-        <!-- ranking period links dirender JS -->
+        <a href="/?ranking=24h" id="populerLink"
+          class="shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all border border-zinc-600/30 bg-zinc-800/40 text-zinc-300/70 hover:bg-zinc-700/40 hover:text-zinc-100">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>Populer</span>
+        </a>
       </nav>
 
       <!-- Search toggle -->
@@ -76,6 +80,16 @@
         <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition-colors">Cari</button>
       </form>
     </div>
+
+    <!-- Period sub-nav (muncul saat Populer aktif) -->
+    <div id="periodSubNav" class="hidden mt-2 pt-2 border-t border-zinc-700/30">
+      <div class="flex items-center gap-2">
+        <span class="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider shrink-0">Periode</span>
+        <div class="flex items-center gap-1" id="desktopPeriodNav">
+          <!-- period tabs rendered by nav.js -->
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -89,11 +103,18 @@
     </button>
   </div>
   <div class="p-3 space-y-0.5" id="sidebarNav">
-    <a href="/" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-zinc-300 hover:bg-zinc-700/40 transition-colors" id="mobileHomeLink">
+    <a href="/" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-zinc-300 hover:bg-zinc-700/40 transition-colors" id="sidebarHomeLink">
       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg>
       <span>Terbaru</span>
     </a>
-    <!-- ranking links dirender JS -->
+    <!-- Populer section -->
+    <a href="/?ranking=24h" id="sidebarPopulerLink"
+      class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-zinc-300/60 hover:bg-zinc-700/40 hover:text-white transition-colors">
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>Populer</span>
+    </a>
+    <!-- Period sub-items dirender JS -->
+    <div id="sidebarPeriodNav" class="pl-3 space-y-0.5 hidden"></div>
   </div>
 </div>
 
@@ -144,10 +165,14 @@
 </main>
 
 <!-- Mobile Bottom Nav -->
-<nav class="sm:hidden fixed bottom-0 inset-x-0 z-50 bg-[#1e1e1e]/95 backdrop-blur-2xl border-t border-zinc-700/50 flex items-center justify-center py-2">
-  <a href="/" class="flex flex-col items-center gap-0.5 px-6 py-1 text-zinc-300 transition-colors" id="mobileHomeLink">
+<nav class="sm:hidden fixed bottom-0 inset-x-0 z-50 bg-[#1e1e1e]/95 backdrop-blur-2xl border-t border-zinc-700/50 flex items-center justify-around py-2">
+  <a href="/" class="flex flex-col items-center gap-0.5 px-5 py-1 transition-colors" id="mobileHomeLink">
     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg>
     <span class="text-[10px] font-semibold">Home</span>
+  </a>
+  <a href="/?ranking=24h" class="flex flex-col items-center gap-0.5 px-5 py-1 transition-colors" id="mobilePopulerLink">
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    <span class="text-[10px] font-semibold">Populer</span>
   </a>
 </nav>
 
