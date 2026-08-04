@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>__SITE_URL__/</loc>
+    <changefreq>hourly</changefreq>
+    <priority>1.0</priority>
+    <lastmod>__LASTMOD__</lastmod>
+  </url>
+  <url>
+    <loc>__SITE_URL__/?ranking=24h</loc>
+    <changefreq>hourly</changefreq>
+    <priority>0.9</priority>
+    <lastmod>__LASTMOD__</lastmod>
+  </url>
+  <url>
+    <loc>__SITE_URL__/?ranking=3d</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <lastmod>__LASTMOD__</lastmod>
+  </url>
+  <url>
+    <loc>__SITE_URL__/?ranking=7d</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>__LASTMOD__</lastmod>
+  </url>
+</urlset>

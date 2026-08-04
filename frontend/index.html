@@ -6,7 +6,38 @@
   <meta name="referrer" content="no-referrer-when-downgrade">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>X (Twitter) Video Tools — Twitter Video Explorer</title>
-  <meta name="description" content="Jelajahi video Twitter (X) terbaru dan trending di X Video Tools.">
+  <meta name="description" content="Jelajahi video Twitter (X) terbaru dan trending di X VideoTools.">
+
+  <!-- SEO: Canonical & Hreflang -->
+  <link rel="canonical"   id="canonicalTag" href="/">
+  <link rel="alternate"   hreflang="id"        href="/">
+  <link rel="alternate"   hreflang="x-default" href="/">
+
+  <!-- SEO: Open Graph -->
+  <meta property="og:type"         content="website">
+  <meta property="og:site_name"    content="X VideoTools">
+  <meta property="og:title"        id="ogTitle"       content="X VideoTools — Twitter Video Explorer">
+  <meta property="og:description"  id="ogDescription" content="Jelajahi video Twitter (X) terbaru dan trending di X VideoTools.">
+  <meta property="og:url"          id="ogUrl"         content="/">
+  <meta property="og:image"                           content="/og-image.png">
+  <meta property="og:image:width"                     content="1200">
+  <meta property="og:image:height"                    content="630">
+  <meta property="og:locale"                          content="id_ID">
+
+  <!-- SEO: Twitter Card -->
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       id="twitterTitle"       content="X VideoTools — Twitter Video Explorer">
+  <meta name="twitter:description" id="twitterDescription" content="Jelajahi video Twitter (X) terbaru dan trending.">
+  <meta name="twitter:image"                               content="/og-image.png">
+
+  <!-- SEO: Keywords & Robots -->
+  <meta name="keywords" content="twitter video, x video, nonton video twitter, video twitter trending, twitter video viewer, download video twitter, video x.com">
+  <meta name="robots"   content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+
+  <!-- PWA -->
+  <meta name="theme-color" content="#1e1e1e">
+  <link rel="manifest" href="/manifest.json">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -29,6 +60,36 @@
     .scrollbar-hide::-webkit-scrollbar { display: none; }
     .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
+
+  <!-- JSON-LD: WebSite + SearchAction -->
+  <script type="application/ld+json" id="jsonLdSite"></script>
+  <script>
+  (function(){
+    var o = location.origin;
+    var p = location.pathname + location.search;
+    // Canonical & OG URL (absolute)
+    var canon = document.getElementById('canonicalTag');
+    if (canon) canon.href = o + p;
+    var ogUrl = document.getElementById('ogUrl');
+    if (ogUrl) ogUrl.setAttribute('content', o + p);
+    // WebSite schema
+    var ld = document.getElementById('jsonLdSite');
+    if (ld) ld.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "X VideoTools",
+      "alternateName": "X (Twitter) Video Tools",
+      "url": o + "/",
+      "description": "Jelajahi video Twitter (X) terbaru dan trending.",
+      "inLanguage": "id-ID",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": { "@type": "EntryPoint", "urlTemplate": o + "/?q={search_term_string}" },
+        "query-input": "required name=search_term_string"
+      }
+    });
+  })();
+  </script>
 </head>
 <body class="bg-[#1e1e1e] text-zinc-50 antialiased pb-14 sm:pb-0 min-h-screen">
 

@@ -6,7 +6,35 @@
   <meta name="referrer" content="no-referrer-when-downgrade">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title id="pageTitle">Loading... — X (Twitter) Video Tools</title>
-  <meta name="description" id="pageMeta" content="">
+  <meta name="description" id="pageMeta" content="Nonton video Twitter di X VideoTools.">
+
+  <!-- SEO: Canonical -->
+  <link rel="canonical" id="canonicalTag" href="/">
+
+  <!-- SEO: Open Graph (diupdate JS setelah data video dimuat) -->
+  <meta property="og:type"         content="video.other">
+  <meta property="og:site_name"    content="X VideoTools">
+  <meta property="og:title"        id="ogTitle"       content="X VideoTools — Twitter Video">
+  <meta property="og:description"  id="ogDescription" content="Nonton video Twitter di X VideoTools.">
+  <meta property="og:url"          id="ogUrl"         content="/">
+  <meta property="og:image"        id="ogImage"       content="/og-image.png">
+  <meta property="og:image:width"                     content="1200">
+  <meta property="og:image:height"                    content="630">
+  <meta property="og:locale"                          content="id_ID">
+
+  <!-- SEO: Twitter Card -->
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       id="twitterTitle"       content="X VideoTools — Twitter Video">
+  <meta name="twitter:description" id="twitterDescription" content="Nonton video Twitter di X VideoTools.">
+  <meta name="twitter:image"       id="twitterImage"       content="/og-image.png">
+
+  <!-- SEO: Robots -->
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+
+  <!-- PWA -->
+  <meta name="theme-color" content="#1e1e1e">
+  <link rel="manifest" href="/manifest.json">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,6 +56,19 @@
     #playerFrame iframe { width: 100%; height: 100%; border: none; }
     #playerFrame video  { width: 100%; height: 100%; background: #000; display: block; }
   </style>
+
+  <!-- JSON-LD: VideoObject (diisi JS setelah data dimuat) -->
+  <script type="application/ld+json" id="jsonLdVideo"></script>
+  <script>
+  (function(){
+    var o = location.origin;
+    var p = location.pathname;
+    var canon = document.getElementById('canonicalTag');
+    if (canon) canon.href = o + p;
+    var ogUrl = document.getElementById('ogUrl');
+    if (ogUrl) ogUrl.setAttribute('content', o + p);
+  })();
+  </script>
 </head>
 <body class="bg-[#1e1e1e] text-zinc-50 antialiased pb-14 sm:pb-0 min-h-screen">
 

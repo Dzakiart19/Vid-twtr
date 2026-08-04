@@ -43,27 +43,57 @@ else
 fi
 
 echo ""
-echo "[1/3] Backend ($BACKEND_LABEL): $BACKEND_URL"
+echo "[1/4] Backend ($BACKEND_LABEL): $BACKEND_URL"
 
-# ── Backup & patch config.js ─────────────────────────────────────────
+# ── Tentukan SITE_URL (domain Firebase Hosting) ───────────────────────
+# Prioritas 1: env var SITE_URL
+# Prioritas 2: default Firebase URL dari .firebaserc
+if [ -z "$SITE_URL" ]; then
+  FB_PROJECT=$(grep -o '"default"[[:space:]]*:[[:space:]]*"[^"]*"' .firebaserc 2>/dev/null \
+    | sed 's/.*: *"\(.*\)"/\1/' | head -1)
+  if [ -n "$FB_PROJECT" ]; then
+    SITE_URL="https://${FB_PROJECT}.web.app"
+  else
+    SITE_URL="https://x-pornhub.web.app"
+  fi
+fi
+LASTMOD=$(date -u +%Y-%m-%d)
+echo "     Site URL: $SITE_URL"
+
+# ── Backup & patch config.js + SEO static files ──────────────────────
 cp "$CONFIG" "${CONFIG}.bak"
+cp "frontend/robots.txt"         "frontend/robots.txt.bak"
+cp "frontend/sitemap.xml"        "frontend/sitemap.xml.bak"
+cp "frontend/sitemap-pages.xml"  "frontend/sitemap-pages.xml.bak"
 
-# Pastikan config.js SELALU dikembalikan ke placeholder setelah script selesai,
-# bahkan jika deploy gagal atau di-interrupt (Ctrl+C).
-restore_config() {
+# Restore semua file yang di-patch setelah deploy (sukses maupun gagal)
+restore_all() {
   if [ -f "${CONFIG}.bak" ]; then
     mv "${CONFIG}.bak" "$CONFIG"
     echo " config.js dikembalikan ke placeholder."
   fi
+  for f in robots.txt sitemap.xml sitemap-pages.xml; do
+    if [ -f "frontend/${f}.bak" ]; then
+      mv "frontend/${f}.bak" "frontend/${f}"
+    fi
+  done
+  echo " File SEO dikembalikan ke placeholder."
 }
-trap restore_config EXIT
+trap restore_all EXIT
 
-# Gunakan delimiter | agar karakter & atau / di URL tidak mengganggu sed
+# Patch config.js
 sed -i "s|__REPLIT_BACKEND_URL__|${BACKEND_URL}|g" "$CONFIG"
-echo "[2/3] config.js sudah di-patch dengan URL backend."
+echo "[2/4] config.js sudah di-patch dengan URL backend."
+
+# Patch SEO static files
+for f in frontend/robots.txt frontend/sitemap.xml frontend/sitemap-pages.xml; do
+  sed -i "s|__SITE_URL__|${SITE_URL}|g"  "$f"
+  sed -i "s|__LASTMOD__|${LASTMOD}|g"    "$f"
+done
+echo "[3/4] robots.txt & sitemap files di-patch dengan Site URL."
 
 # ── Deploy ke Firebase Hosting ────────────────────────────────────────
-echo "[3/3] Deploying ke Firebase Hosting (project: x-pornhub)..."
+echo "[4/4] Deploying ke Firebase Hosting (project: x-pornhub)..."
 
 npx firebase-tools deploy --only hosting --project x-pornhub
 

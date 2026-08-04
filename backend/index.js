@@ -7,6 +7,7 @@ const apiRoutes        = require('./routes/api');
 const proxyRoutes      = require('./routes/proxy');
 const videoProxyRoutes = require('./routes/video-proxy');
 const vastRoutes       = require('./routes/vast');
+const seoRoutes        = require('./routes/seo');
 const miscRoutes       = require('./routes/misc');
 const { createRateLimit } = require('./lib/rateLimit');
 
@@ -31,6 +32,8 @@ const thumbLimit = createRateLimit({ windowMs: 60_000, max: 120, message: 'Terla
 // ── Middleware ────────────────────────────────────────────────────────────────
 app.use(cors());
 app.use(express.json());
+// SEO routes dipasang SEBELUM express.static agar override file placeholder di frontend/
+app.use('/', seoRoutes);
 app.use(express.static(path.join(__dirname, '../frontend')));
 app.use((req, _res, next) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
