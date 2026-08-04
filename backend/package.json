@@ -1,0 +1,27 @@
+{
+  "name": "kampung-bokep-backend",
+  "version": "1.0.0",
+  "description": "Backend scraper & API proxy untuk Kampung Bokep",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "keywords": [
+    "scraper",
+    "proxy",
+    "express",
+    "cors"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.13.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
