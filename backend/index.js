@@ -3,9 +3,10 @@ const cors    = require('cors');
 const path    = require('path');
 require('dotenv').config();
 
-const apiRoutes   = require('./routes/api');
-const proxyRoutes = require('./routes/proxy');
-const miscRoutes  = require('./routes/misc');
+const apiRoutes        = require('./routes/api');
+const proxyRoutes      = require('./routes/proxy');
+const videoProxyRoutes = require('./routes/video-proxy');
+const miscRoutes       = require('./routes/misc');
 const { createRateLimit } = require('./lib/rateLimit');
 
 const app  = express();
@@ -40,6 +41,7 @@ app.use('/api/bh/proxy-thumb', thumbLimit);
 app.use('/api/bh',             apiLimit);
 app.use('/api/bh',             apiRoutes);
 app.use('/api/bh',             proxyRoutes);
+app.use('/api/bh',             videoProxyRoutes);
 app.use('/',                   miscRoutes);
 
 // ── Start ─────────────────────────────────────────────────────────────────────

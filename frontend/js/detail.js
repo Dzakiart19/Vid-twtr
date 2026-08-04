@@ -85,10 +85,21 @@ function renderVideo(data) {
   const noEmbed = document.getElementById('noEmbed');
   const playBtn = document.getElementById('playBtn');
 
-  // Video URL sudah ada dari backend (dari twjn.php)
-  const videoPromise = data.videoUrl
-    ? Promise.resolve({ embedUrl: data.videoUrl, type: 'direct' })
-    : fetchEmbed(data.slug).catch(() => ({ embedUrl: null, type: 'iframe' }));
+  // Video URL dilewatkan melalui proxy backend
+  // Root cause: video.twimg.com return 403 jika Referer dari domain asing.
+  // Fix: gunakan /api/bh/proxy-video?url=... agar backend fetch tanpa Referer.
+  function toProxyUrl(rawUrl) {
+    if (!rawUrl) return null;
+    const base = (window.BACKEND_URL || '') + '/api/bh/proxy-video';
+    return `${base}?url=${encodeURIComponent(rawUrl)}`;
+  }
+
+  const proxyVideoUrl = toProxyUrl(data.videoUrl);
+  const videoPromise  = proxyVideoUrl
+    ? Promise.resolve({ embedUrl: proxyVideoUrl, type: 'direct' })
+    : fetchEmbed(data.slug)
+        .then(r => ({ embedUrl: toProxyUrl(r.embedUrl) || null, type: 'direct' }))
+        .catch(() => ({ embedUrl: null, type: 'iframe' }));
 
   overlay.addEventListener('click', async () => {
     playBtn.innerHTML = `<svg class="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">

@@ -49,3 +49,17 @@ description: Arsitektur scraper untuk monsnode.com (Twitter video aggregator) �
 
 **Why:** Monsnode tidak punya kategori, hanya ranking berdasarkan periode waktu.
 **How to apply:** Gunakan `?ranking=24h|3d|7d` di URL untuk akses ranking.
+
+## Video Playback — Critical Fix
+
+**Problem:** `video.twimg.com` return **403 Forbidden** jika request datang dengan `Referer` dari domain asing (replit.dev, monsnode.com, dll).
+
+**Root cause:** Twitter hotlink protection — hanya izinkan request tanpa Referer atau dari domain resmi.
+
+**Fix:** Backend proxy di `/api/bh/proxy-video?url=...` (file: `backend/routes/video-proxy.js`)
+- Fetch video tanpa `Referer` header → server twimg return 200
+- Support `Range` requests untuk seeking
+- Whitelist: hanya `video.twimg.com` dan `pbs.twimg.com`
+- Frontend: wrap video URL dengan `proxy-video?url=encodeURIComponent(rawUrl)`
+
+**Why:** `video.twimg.com` verifikasi Referer header dan 403 domain asing. Tanpa Referer = 200 OK dengan `Access-Control-Allow-Origin: *`.
