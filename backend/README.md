@@ -27,6 +27,7 @@ backend/
     ├── api.js            # /api/bh/* — semua endpoint data video + error mapping
     ├── proxy.js          # /api/bh/proxy-thumb — proxy thumbnail (SSRF whitelist)
     ├── video-proxy.js    # /api/bh/proxy-video — streaming proxy video.twimg.com
+    ├── vast.js           # /api/bh/vast-tag — proxy VAST 3.0 ad tag (Hilltopads, URL hardcoded server-side)
     └── misc.js           # /api/health, /api/config, SPA fallback, catch-all 404
 ```
 
@@ -48,6 +49,7 @@ GET /api/bh/video/:slug/embed          # Resolve embed URL saja (cached)
 ```
 GET /api/bh/proxy-thumb?url=<url>  # Proxy thumbnail pbs.twimg.com (bypass hotlink)
 GET /api/bh/proxy-video?url=<url>  # Streaming proxy video.twimg.com (bypass 403, Range)
+GET /api/bh/vast-tag                # Proxy VAST 3.0 XML ad tag Hilltopads (URL hardcoded server-side, no query param — SSRF-safe)
 GET /api/health                    # Health check → { status: "ok" }
 GET /api/config                    # Resolve public backend URL
 ```

@@ -23,6 +23,7 @@ Browser → Express :5000 (dev) / :PORT (prod)
   ├── /api/bh/video/:slug/embed → resolve embed URL (cached)
   ├── /api/bh/proxy-thumb     → proxy thumbnail pbs.twimg.com (SSRF-whitelist)
   ├── /api/bh/proxy-video     → streaming proxy video.twimg.com (bypass 403, range support)
+  ├── /api/bh/vast-tag        → proxy VAST 3.0 XML ad tag Hilltopads (URL hardcoded server-side)
   ├── /api/health             → health check
   ├── /api/config             → resolve public backend URL
   └── /*                      → static frontend/ (SPA fallback ke index.html / detail.html)
@@ -42,6 +43,7 @@ Browser → Express :5000 (dev) / :PORT (prod)
 | `routes/api.js` | Semua endpoint `/api/bh/*` dengan error mapping (503/504/404/500) |
 | `routes/proxy.js` | `/api/bh/proxy-thumb` — proxy thumbnail pbs.twimg.com, SSRF-whitelist |
 | `routes/video-proxy.js` | `/api/bh/proxy-video` — streaming proxy video.twimg.com, forward Range header untuk seeking |
+| `routes/vast.js` | `/api/bh/vast-tag` — proxy VAST 3.0 XML ad tag Hilltopads, URL hardcoded server-side (bukan query param, hindari open-fetch/SSRF) |
 | `routes/misc.js` | `/api/health`, `/api/config`, SPA fallback, catch-all 404 |
 
 ### Frontend (`frontend/`)
@@ -60,6 +62,7 @@ Browser → Express :5000 (dev) / :PORT (prod)
 | `js/lib/pagination.js` | Tombol halaman dengan ellipsis |
 | `js/lib/utils.js` | `escHtml`, `escAttr` (XSS-safe rendering) |
 | `js/lib/icons.js` | Koleksi SVG icon inline (monochrome, fill="currentColor") |
+| `js/lib/vast.js` | Custom VAST 3.0 parser + player (`playPrerollAd`) — dipakai `detail.js` untuk pre-roll ad sebelum video utama |
 
 ## Nav Structure
 
@@ -118,6 +121,21 @@ Browser → Express :5000 (dev) / :PORT (prod)
 /api/*            → JSON 404 jika tidak ditemukan
 /*                → index.html (SPA fallback)
 ```
+
+## Monetization (Hilltopads)
+
+Semua script di bawah adalah **iklan pihak ketiga yang disengaja** (bukan dead code / malware) — jangan dihapus saat audit cleanup.
+
+| Zona | Tipe | Domain script | Lokasi penempatan |
+|------|------|----------------|--------------------|
+| Popunder | JS script + anti-AdBlock | `new-split.com` | Sebelum `</body>` di `index.html` dan `detail.html` |
+| Banner 300x250 | JS script | `grounded-opposite.com` (path `bAX...`) | `index.html`: sebelum blok pagination. `detail.html`: sebelum section "Mobile Related" |
+| Video Slider | JS script | `grounded-opposite.com` (path `bDX...`) | Sebelum `</body>` di `index.html` dan `detail.html` |
+| VAST 3.0 pre-roll | Video ad tag (custom player) | `organic-package.com` (ad tag URL, hardcoded di `backend/routes/vast.js`) | Diputar di `detail.html` melalui `js/lib/vast.js` sebelum video utama muncul (dipicu saat user klik overlay play) |
+
+Catatan VAST: ad tag URL sengaja **di-hardcode server-side** (bukan query param dari client) supaya endpoint `/api/bh/vast-tag` tidak jadi open URL-fetch (konsisten dengan pola whitelist SSRF di `proxy-thumb`/`proxy-video`). Player custom (bukan library pihak ketiga) fail-open ke video asli jika VAST gagal/timeout (8 detik).
+
+Verifikasi kepemilikan situs Hilltopads: file `frontend/caa9d6b2c36e03387253.txt` di root Firebase Hosting (jangan dihapus). Meta tag `<meta name="referrer" content="no-referrer-when-downgrade">` di `<head>` `index.html` dan `detail.html` (syarat bonus revenue Hilltopads).
 
 ## Deployment
 

@@ -1,2 +1,3 @@
 - [Monsnode scraper](monsnode-scraper.md) — platform diganti ke monsnode.com (Twitter video aggregator); pagination /?page=N-1; video URL dari twjn.php via atob() base64 decode
 - [Backend dependency resolution](backend-deps.md) — deps di-resolve dari root node_modules; tambah package baru ke backend/package.json + npm install dari root
+- [Monetization (Hilltopads)](monetization-hilltopads.md) — active ad zones table (popunder/banner/video-slider/VAST) + why VAST tag URL is hardcoded server-side, not a query param

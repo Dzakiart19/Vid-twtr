@@ -6,6 +6,7 @@ require('dotenv').config();
 const apiRoutes        = require('./routes/api');
 const proxyRoutes      = require('./routes/proxy');
 const videoProxyRoutes = require('./routes/video-proxy');
+const vastRoutes       = require('./routes/vast');
 const miscRoutes       = require('./routes/misc');
 const { createRateLimit } = require('./lib/rateLimit');
 
@@ -42,6 +43,7 @@ app.use('/api/bh',             apiLimit);
 app.use('/api/bh',             apiRoutes);
 app.use('/api/bh',             proxyRoutes);
 app.use('/api/bh',             videoProxyRoutes);
+app.use('/api/bh',             vastRoutes);
 app.use('/',                   miscRoutes);
 
 // ── Start ─────────────────────────────────────────────────────────────────────

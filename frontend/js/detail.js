@@ -2,6 +2,7 @@
 import { fetchVideoDetail, fetchEmbed }             from './lib/api.js';
 import { buildRelatedCardGrid, buildRelatedCardList } from './lib/cards.js';
 import { escHtml, escAttr }                          from './lib/utils.js';
+import { playPrerollAd }                             from './lib/vast.js';
 
 // ── DOM refs ──────────────────────────────────────────────────────────────────
 const loadingState = document.getElementById('loadingState');
@@ -101,12 +102,16 @@ function renderVideo(data) {
     playBtn.innerHTML = `<svg class="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>`;
+    overlay.style.display = 'none';
 
-    try {
-      const { embedUrl, type } = await videoPromise;
-      if (embedUrl) showEmbed(embedUrl, type, data);
-      else showNoEmbed(data);
-    } catch { showNoEmbed(data); }
+    // Pre-roll VAST ad dulu (fail-open: kalau gagal/timeout, langsung lanjut ke video asli)
+    playPrerollAd(overlay.parentElement, async () => {
+      try {
+        const { embedUrl, type } = await videoPromise;
+        if (embedUrl) showEmbed(embedUrl, type, data);
+        else showNoEmbed(data);
+      } catch { showNoEmbed(data); }
+    });
   });
 
   function showEmbed(url, type, d) {

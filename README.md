@@ -98,6 +98,7 @@ Frontend diakses via Replit preview — Express men-serve `frontend/` sebagai st
 |--------|------|------------|
 | GET | `/api/bh/proxy-thumb?url=` | Proxy thumbnail (bypass hotlink pbs.twimg.com) |
 | GET | `/api/bh/proxy-video?url=` | Streaming proxy video.twimg.com (bypass 403, Range support) |
+| GET | `/api/bh/vast-tag` | Proxy VAST 3.0 XML ad tag (Hilltopads, URL hardcoded server-side, no query param) |
 | GET | `/api/health` | Health check |
 | GET | `/api/config` | Resolve public backend URL |
 
