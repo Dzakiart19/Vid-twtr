@@ -11,7 +11,6 @@ frontend/
 ├── detail.html           # Halaman detail: click-to-play player, related videos
 ├── favicon.svg           # Favicon SVG (logo X/Twitter, biru)
 ├── config.js             # Runtime config: set window.BACKEND_URL
-├── sw-check-permissions-d17db.js  # File lama (tidak dipakai aktif)
 └── js/
     ├── script.js         # Logic homepage (state, fetch, render, nav, pagination, search)
     ├── detail.js         # Logic detail (player via proxy-video, related, search)

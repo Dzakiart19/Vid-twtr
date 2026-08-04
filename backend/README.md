@@ -22,7 +22,6 @@ backend/
 │   ├── parser.js         # parseVideoCards (.listn divs), hasMorePages
 │   ├── cache.js          # Map-based TTL cache (5 menit, max 300 entry, FIFO eviction)
 │   ├── helpers.js        # decodeHtml, parseDuration, formatRelativeDate
-│   ├── categories.js     # Tidak dipakai (monsnode tidak punya kategori)
 │   └── rateLimit.js      # In-memory rate limiter (tanpa package eksternal)
 └── routes/
     ├── api.js            # /api/bh/* — semua endpoint data video + error mapping

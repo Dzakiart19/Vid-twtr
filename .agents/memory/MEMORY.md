@@ -1,2 +1,2 @@
 - [Monsnode scraper](monsnode-scraper.md) — platform diganti ke monsnode.com (Twitter video aggregator); pagination /?page=N-1; video URL dari twjn.php via atob() base64 decode
-- [Backend dep mismatch fixed](backend-deps.md) — node-telegram-bot-api missing from backend/package.json; must be installed there, not just root
+- [Backend dependency resolution](backend-deps.md) — deps di-resolve dari root node_modules; tambah package baru ke backend/package.json + npm install dari root

@@ -34,7 +34,6 @@ Browser → Express (port 5000 dev / PORT env prod)
 │   │   ├── parser.js         # parseVideoCards (.listn divs), hasMorePages
 │   │   ├── cache.js          # In-memory TTL cache (5 menit, max 300 entry)
 │   │   ├── helpers.js        # decodeHtml, parseDuration, formatRelativeDate
-│   │   ├── categories.js     # Tidak dipakai (monsnode tidak punya kategori)
 │   │   └── rateLimit.js      # In-memory rate limiter tanpa package eksternal
 │   ├── routes/
 │   │   ├── api.js            # GET /api/bh/videos, /ranking, /ranking-periods,

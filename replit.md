@@ -37,8 +37,7 @@ Browser → Express :5000 (dev) / :PORT (prod)
 | `lib/fetcher.js` | axios + cache wrapper, retry 2x pada timeout, fail-fast pada source 5xx, User-Agent Chrome |
 | `lib/parser.js` | `parseVideoCards` (parse `.listn` divs — tweetId, dbId, thumbnail, username), `hasMorePages` |
 | `lib/cache.js` | In-memory Map, TTL 5 menit, max 300 entry (FIFO eviction) |
-| `lib/helpers.js` | `decodeHtml`, `parseDuration`, `formatRelativeDate` |
-| `lib/categories.js` | File lama — tidak dipakai (monsnode tidak punya kategori) |
+| `lib/helpers.js` | `decodeHtml`, `parseDuration`, `formatRelativeDate` (tidak dipakai aktif karena monsnode tidak expose durasi/tanggal) |
 | `lib/rateLimit.js` | In-memory rate limiter tanpa package eksternal |
 | `routes/api.js` | Semua endpoint `/api/bh/*` dengan error mapping (503/504/404/500) |
 | `routes/proxy.js` | `/api/bh/proxy-thumb` — proxy thumbnail pbs.twimg.com, SSRF-whitelist |
@@ -53,7 +52,6 @@ Browser → Express :5000 (dev) / :PORT (prod)
 | `detail.html` | Detail: player overlay (click-to-play), HLS/MP4 player via proxy-video, related videos |
 | `config.js` | Runtime config: set `BACKEND_URL` (relative di Replit, absolute di Firebase) |
 | `favicon.svg` | Favicon SVG (logo X/Twitter, biru) |
-| `sw-check-permissions-d17db.js` | File lama (ProPush) — tidak dipakai aktif |
 | `js/script.js` | Logic homepage: state (currentPage, currentRanking, currentSearch), fetch, render, pagination, search, sidebar |
 | `js/detail.js` | Logic detail: player via proxy-video, related videos, search |
 | `js/lib/api.js` | fetch wrappers → `/api/bh/*`, baca body error dari backend |
