@@ -2,7 +2,7 @@
 set -e
 
 echo "================================================"
-echo " KAMPUNG BOKEP — Deploy to Firebase Hosting"
+echo " X (Twitter) Video Tools — Deploy to Firebase Hosting"
 echo "================================================"
 
 CONFIG="frontend/config.js"
@@ -63,13 +63,13 @@ sed -i "s|__REPLIT_BACKEND_URL__|${BACKEND_URL}|g" "$CONFIG"
 echo "[2/3] config.js sudah di-patch dengan URL backend."
 
 # ── Deploy ke Firebase Hosting ────────────────────────────────────────
-echo "[3/3] Deploying ke Firebase Hosting (project: kampung-bokep)..."
+echo "[3/3] Deploying ke Firebase Hosting (project: x-pornhub)..."
 
-npx firebase-tools deploy --only hosting --project kampung-bokep
+npx firebase-tools deploy --only hosting --project x-pornhub
 
 echo ""
 echo "================================================"
 echo " Deploy selesai!"
-echo " Live di: https://kampung-bokep.web.app"
+echo " Live di: https://x-pornhub.web.app"
 echo " Backend : $BACKEND_URL"
 echo "================================================"
