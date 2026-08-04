@@ -1,15 +1,19 @@
-# Kampung Bokep
+# X (Twitter) Video Tools
 
-Website video streaming 18+ dengan arsitektur scraper — backend Node.js/Express yang men-scrape `bokepcolmek.me` dan menyajikannya lewat API internal, plus frontend Vanilla JS + Tailwind CSS yang di-serve oleh Express yang sama.
+Website aggregator video Twitter (X) — backend Node.js/Express yang men-scrape `monsnode.com` dan menyajikannya lewat API internal, plus frontend Vanilla JS + Tailwind CSS yang di-serve oleh Express yang sama.
+
+**Logo style:** Wordmark ala Pornhub — `X` (putih, bold, italic) + badge orange `#FF9000` bertuliskan `VideoTools` (hitam). Favicon: background gelap `#111111` + badge orange dengan inisial `VT`.
 
 ## 🏗️ Arsitektur
 
 ```
 Browser → Express (port 5000 dev / PORT env prod)
-              ├── /api/bh/*        → scraper (axios → bokepcolmek.me)
-              ├── /api/health      → health check
-              ├── /api/config      → resolve public backend URL
-              └── /*               → static frontend (frontend/)
+              ├── /api/bh/*           → rate limit → scraper (axios → monsnode.com)
+              ├── /api/bh/proxy-thumb → proxy thumbnail pbs.twimg.com
+              ├── /api/bh/proxy-video → streaming proxy video.twimg.com (Range support)
+              ├── /api/health         → health check
+              ├── /api/config         → resolve public backend URL
+              └── /*                  → static frontend (frontend/)
 ```
 
 | Lapisan | Teknologi | Lokasi |
@@ -24,36 +28,37 @@ Browser → Express (port 5000 dev / PORT env prod)
 ```
 ├── backend/
 │   ├── index.js              # Entry point Express
-│   ├── scraper.js            # Homepage, kategori, search, detail, embed resolver
+│   ├── scraper.js            # Homepage, ranking, search, detail, embed resolver
 │   ├── lib/
-│   │   ├── fetcher.js        # axios + cache wrapper, BASE_URL sumber
-│   │   ├── parser.js         # parseVideoCards, parseTotalPages (regex)
+│   │   ├── fetcher.js        # axios + cache wrapper, BASE_URL = monsnode.com
+│   │   ├── parser.js         # parseVideoCards (.listn divs), hasMorePages
 │   │   ├── cache.js          # In-memory TTL cache (5 menit, max 300 entry)
 │   │   ├── helpers.js        # decodeHtml, parseDuration, formatRelativeDate
-│   │   └── categories.js     # 47 kategori hardcoded (slug + icon + featured)
+│   │   ├── categories.js     # Tidak dipakai (monsnode tidak punya kategori)
+│   │   └── rateLimit.js      # In-memory rate limiter tanpa package eksternal
 │   ├── routes/
-│   │   ├── api.js            # GET /api/bh/videos, /categories, /category/:slug,
+│   │   ├── api.js            # GET /api/bh/videos, /ranking, /ranking-periods,
 │   │   │                     #     /search, /video/:slug, /video/:slug/embed
-│   │   ├── proxy.js          # GET /api/bh/proxy-thumb (proxy thumbnail hotlink)
-│   │   └── misc.js           # GET /api/health, /api/config, SPA page routes
+│   │   ├── proxy.js          # GET /api/bh/proxy-thumb (proxy thumbnail pbs.twimg.com)
+│   │   ├── video-proxy.js    # GET /api/bh/proxy-video (streaming proxy video.twimg.com)
+│   │   └── misc.js           # GET /api/health, /api/config, SPA routes, catch-all 404
 │   ├── package.json
 │   └── .env.example
 ├── frontend/
-│   ├── index.html            # Homepage (video grid + nav + search + monetization)
-│   ├── detail.html           # Halaman video detail + player + monetization
-│   ├── favicon.svg
+│   ├── index.html            # Homepage: grid video, nav Terbaru/Populer, search, pagination
+│   ├── detail.html           # Halaman detail: click-to-play player, related videos
+│   ├── favicon.svg           # Favicon SVG (logo X, biru)
 │   ├── config.js             # Runtime config (inject BACKEND_URL)
-│   ├── sw-check-permissions-d17db.js  # ProPush service worker (push notifications)
 │   └── js/
-│       ├── script.js         # Logic homepage (state, load, pagination, search)
-│       ├── detail.js         # Logic detail (player HLS/iframe, related videos)
+│       ├── script.js         # Logic homepage (state, load, nav, pagination, search)
+│       ├── detail.js         # Logic detail (player proxy-video, related videos)
 │       └── lib/
 │           ├── api.js        # fetch wrappers ke /api/bh/*
-│           ├── cards.js      # buildCard (+directlink onclick), related cards, skeleton
-│           ├── nav.js        # Render nav kategori + active state
+│           ├── cards.js      # buildCard, buildRelatedCard variants, skeleton
+│           ├── nav.js        # loadAndRenderNav + updateActiveStates (Terbaru/Populer/period)
 │           ├── pagination.js # Render tombol pagination dengan ellipsis
 │           ├── utils.js      # escHtml, escAttr (XSS prevention)
-│           └── icons.js      # SVG icon library (fill="currentColor")
+│           └── icons.js      # SVG icon library monochrome (fill="currentColor")
 ├── install.sh                # Setup dependencies + firebase login
 ├── deploy.sh                 # Deploy frontend ke Firebase Hosting
 ├── firebase.json             # Firebase Hosting config + rewrites
@@ -63,151 +68,145 @@ Browser → Express (port 5000 dev / PORT env prod)
 ## 🚀 Menjalankan (Development — Replit)
 
 ```bash
-# Install semua dependencies + login Firebase (interaktif)
-bash install.sh
-
-# Atau manual:
+# Install dependencies backend
 cd backend && npm install
+
+# Jalankan server
 node backend/index.js
 # → http://localhost:5000
 ```
 
 Workflow Replit: **Backend Server** (`node backend/index.js`).
 
-Frontend diakses via Replit preview — Express men-serve `frontend/` sebagai static files. `config.js` otomatis set `BACKEND_URL = ''` (relative) karena hostname-nya `*.replit.dev` atau `*.replit.app`.
-
-## ☁️ Deployment
-
-### Backend (Replit Autoscale)
-
-Backend di-deploy langsung dari Replit sebagai autoscale service.
-
-- **Production URL**: `https://backend-bokephot--akjgwylm.replit.app`
-- **Deploy**: Klik Publish di Replit UI
-- **Build command**: `cd backend && npm install --omit=dev`
-- **Run command**: `node backend/index.js`
-- **Port**: Cloud Run inject PORT otomatis (jangan set PORT di `[userenv.shared]`)
-
-Verify:
-```bash
-curl https://backend-bokephot--akjgwylm.replit.app/api/health
-```
-
-### Frontend (Firebase Hosting)
-
-```
-Browser → kampung-bokep.web.app (Firebase)
-               ↓ API calls ke BACKEND_URL
-          https://backend-bokephot--akjgwylm.replit.app
-               ↓ scrape
-          bokepcolmek.me
-```
-
-```bash
-bash deploy.sh
-```
-
-Script `deploy.sh`:
-1. Baca `REPLIT_BACKEND_URL` — prioritas: env var → `.replit` file → config.js terpatch
-2. Patch `frontend/config.js` — isi `__REPLIT_BACKEND_URL__` dengan URL backend
-3. `firebase deploy --only hosting --project kampung-bokep`
-4. Restore `config.js` ke placeholder
-
-**Firebase live**: `https://kampung-bokep.web.app`
-
-### `frontend/config.js` — Runtime Config
-
-```js
-// Di Replit dev/preview (*.replit.dev, *.replit.app, localhost)
-window.BACKEND_URL = ''          // → pakai relative URL /api/bh/*
-
-// Di Firebase production (kampung-bokep.web.app)
-window.BACKEND_URL = 'https://backend-bokephot--akjgwylm.replit.app'  // di-inject deploy.sh
-```
+Frontend diakses via Replit preview — Express men-serve `frontend/` sebagai static files.
 
 ## 🌐 API Endpoints
 
+### Data Video (`/api/bh/`)
+
 | Method | Path | Keterangan |
 |--------|------|------------|
+| GET | `/api/bh/videos?page=` | Homepage videos — terbaru (page 1–200) |
+| GET | `/api/bh/ranking?period=24h\|3d\|7d&page=` | Ranking berdasarkan periode |
+| GET | `/api/bh/ranking-periods` | Daftar periode [{value, label}] |
+| GET | `/api/bh/search?q=&page=` | Search video (q wajib, kosong → empty) |
+| GET | `/api/bh/video/:slug` | Detail video (username, thumbnail, videoUrl, tweetUrl, related) |
+| GET | `/api/bh/video/:slug/embed` | Resolve embed URL saja (cached) |
+
+### Utilitas
+
+| Method | Path | Keterangan |
+|--------|------|------------|
+| GET | `/api/bh/proxy-thumb?url=` | Proxy thumbnail (bypass hotlink pbs.twimg.com) |
+| GET | `/api/bh/proxy-video?url=` | Streaming proxy video.twimg.com (bypass 403, Range support) |
 | GET | `/api/health` | Health check |
-| GET | `/api/config` | Backend URL (untuk auto-detect) |
-| GET | `/api/bh/videos?page=` | Daftar video homepage (tanpa filter) |
-| GET | `/api/bh/categories` | 47 kategori |
-| GET | `/api/bh/category/:slug?page=` | Video per kategori |
-| GET | `/api/bh/search?q=&page=` | Pencarian video |
-| GET | `/api/bh/video/:slug` | Detail video (title, embed, related) |
-| GET | `/api/bh/video/:slug/embed` | Resolve embed URL |
-| GET | `/api/bh/proxy-thumb?url=` | Proxy thumbnail (bypass hotlink) |
+| GET | `/api/config` | Resolve public backend URL |
 
-## ⚙️ Environment Variables
+### Error Responses
 
-| Variable | Scope | Keterangan |
-|----------|-------|------------|
-| `PORT` | Development only | Port server (default fallback: 5000) |
-| `REPLIT_DOMAINS` | Otomatis Replit | Dipakai `/api/config` untuk resolve URL |
-| `REPLIT_URL` | Optional | Override manual backend URL di `/api/config` |
-| `REPLIT_BACKEND_URL` | Shared | URL publik backend, dipakai `deploy.sh` |
-| `FRONTEND_URL` | Shared | URL Firebase Hosting |
+Semua endpoint mengembalikan JSON. List endpoints selalu include `videos: []` saat error:
 
-> `PORT` hanya di-set untuk development. Di production (autoscale), Cloud Run inject PORT-nya sendiri.
+| Kondisi | HTTP | Body |
+|---------|------|------|
+| Sumber return 5xx | 503 | `{ error: "Sumber sedang tidak tersedia (502)...", videos: [] }` |
+| Timeout setelah retry | 504 | `{ error: "Sumber tidak merespons...", videos: [] }` |
+| Sumber return 404 | 404 | `{ error: "Halaman tidak ditemukan di sumber.", videos: [] }` |
+| Rate limit | 429 | `{ error: "Terlalu banyak permintaan..." }` + `Retry-After` |
+| Endpoint tidak ada | 404 | `{ error: "Endpoint tidak ditemukan" }` |
 
-## 💰 Monetisasi (ProPush.me)
+## 🕷️ Scraping Logic
 
-Semua monetisasi di-load di `frontend/index.html` dan `frontend/detail.html`.
+- **Sumber**: `https://monsnode.com` (Twitter video aggregator)
+- **Fetch**: `axios.get` dengan User-Agent Chrome, cache otomatis per URL, timeout 30 detik
+- **Retry**: 2x untuk timeout/network error; langsung fail untuk HTTP 5xx
+- **Parse video cards**: `.listn` divs → tweet ID (`id="..."`), internal DB ID (`redirect.php?v=`), thumbnail (`pbs.twimg.com`), username (`.user span`)
+- **Video URL**: `twjn.php?v={dbId}` → HTML berisi `atob('BASE64')` → decode dengan `Buffer.from(b64, 'base64').toString()` → pertama = MP4 URL, kedua = tweet URL
+- **Pagination homepage**: page 1 = `/`, page N = `/?page=N-1`
+- **Pagination ranking**: `/?ranking=1&period=24h` page N → `?page=N-1`
+- **Pagination search**: `/search.php?search=Q&u=ja` page N → `&page=N-1`
+- **Empty response guard**: response < 50 byte atau berisi "Data does not exist." → return `videos: [], totalPages: page`
+- **Related videos**: parse ulang HTML dari `id="scroll"` section, max 12
 
-| Script / File | Fungsi | Zone / ID |
-|---------------|--------|-----------|
-| `<meta name="pushsdk">` | Verifikasi domain ProPush | `074da8d33ed888fb7f717174880a7a87` |
-| `sw-check-permissions-d17db.js` | Service worker push notification | zone `11484184` |
-| ProPush SDK (`mw.min.js`) | Push notification subscriber | zone `11484184` |
-| Replace trafficback | Redirect user yg allow/deny push ke offer | `rm358.com/4/11484237` |
-| In-app redirect | Buka Chrome dari Facebook/in-app browser | `rm358.com/4/11484237` |
-| Card `onclick` (cards.js) | Buka directlink di tab baru setiap klik video | `rm358.com/4/11476496` |
-| History guard | Override `location.replace` + push state agar back button tidak keluar website | — |
+### Monsnode URL Patterns
 
-### Urutan load script di HTML (bawah `</body>`):
-1. **History guard** — harus pertama, override `location.replace` sebelum ProPush load
-2. **ProPush SDK** — push notification + trafficback
-3. **In-app redirect** — handle Facebook/WebView browser
+| Halaman | URL |
+|---------|-----|
+| Homepage | `/` |
+| Ranking | `/?ranking=1&period=24h\|3d\|7d` |
+| Search | `/search.php?search=Q&u=ja` |
+| Detail | `/v{tweet_id}` |
+| Video player | `/twjn.php?v={db_id}` |
 
-### Catatan penting:
-- **Tidak ada duplikat directlink**: Happy Tag dihapus karena sama URL dengan card `onclick`. Card `onclick` lebih baik (synchronous, langsung, spesifik video saja).
-- **History guard wajib ada sebelum ProPush**: ProPush memanggil `window.location.replace()` saat permission event — tanpa guard, halaman terhapus dari history dan back button keluar website.
+## 🔐 Security
 
-## 🎨 Frontend
+| Kontrol | Detail |
+|---------|--------|
+| `X-Powered-By` | Dihilangkan |
+| `X-Content-Type-Options` | `nosniff` |
+| `X-Frame-Options` | `SAMEORIGIN` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| Rate limit (API) | 100 req/menit/IP |
+| Rate limit (proxy-thumb) | 120 req/menit/IP |
+| SSRF proxy-thumb | Whitelist: `pbs.twimg.com`, `monsnode.com` |
+| SSRF proxy-video | Whitelist: `video.twimg.com`, `pbs.twimg.com` |
+| CORS | `*` — public read-only API |
 
-- **Tema**: Dark pink/rose (`bg-pink-950`)
+## 📺 Video Playback
+
+**Root cause:** `video.twimg.com` return **403 Forbidden** jika request datang dengan `Referer` dari domain asing.
+
+**Fix:** Backend proxy `/api/bh/proxy-video?url=...`:
+- Fetch video tanpa `Referer` header → Twitter return 200
+- Forward `Range` header → browser bisa seeking (HTTP 206 partial content)
+- Whitelist: hanya `video.twimg.com` dan `pbs.twimg.com`
+- Frontend wrap semua video URL: `proxy-video?url=encodeURIComponent(rawUrl)`
+
+## 🎨 Design System
+
+- **Background**: `#1E1E1E` dark gray (`bg-[#1e1e1e]`)
+- **Surface**: `zinc-800` / `zinc-700`
+- **Border**: `zinc-700` / `zinc-600`
+- **Aksen (CTA)**: `blue-600` / `blue-500` (tombol, active state)
+- **Aksen Logo**: `#FF9000` orange badge (gaya Pornhub — "X" putih + badge orange "VideoTools")
+- **Teks**: `zinc-50` → `zinc-400` (hierarchy)
 - **Font**: Plus Jakarta Sans (Google Fonts)
-- **CSS**: Tailwind CSS via CDN (tidak butuh build step)
-- **Player**: Native `<video>` untuk MP4/M3U8, HLS.js untuk stream, `<iframe>` untuk embed eksternal
-- **Routing**: SPA — URL `/video/:slug` di-handle Express → `detail.html`
-- **API calls**: Semua menggunakan relative URL `/api/bh/*` (tidak hardcode domain)
+- **CSS framework**: Tailwind CSS via `cdn.tailwindcss.com` (no build step)
+- **Icon**: SVG inline monochrome (`js/lib/icons.js`)
+- **Scrollbar custom**: `#1e1e1e` track, `#555555` thumb
+- **Skeleton animation**: shimmer gradient (`#2a2a2a` → `#333333`)
 
 ## 📦 Dependencies Backend
 
 ```json
 {
-  "axios":   "^1.13.x",  // HTTP client untuk scraping
-  "cors":    "^2.8.x",   // CORS middleware
-  "dotenv":  "^17.2.x",  // .env loader
-  "express": "^5.2.x"    // Web framework
+  "axios":              "HTTP client untuk scraping + proxy",
+  "cors":               "CORS middleware",
+  "dotenv":             ".env loader",
+  "express":            "Web framework"
 }
 ```
 
-> Root `package.json` juga punya express/cors/dotenv/axios untuk dev convenience, tapi yang dipakai server adalah `backend/package.json`. Versi Express di root adalah 4.x, di backend 5.x — konsisten saat production deploy (`cd backend && npm install`).
+> Rate limiter dibuat sendiri di `lib/rateLimit.js` — tidak butuh `express-rate-limit`.
+
+## ☁️ Deployment
+
+### Backend (Replit)
+Workflow `Backend Server`: `node backend/index.js`
+
+### Frontend (Firebase Hosting)
+```bash
+bash deploy.sh
+```
+Script: inject `REPLIT_BACKEND_URL` ke `config.js` → `firebase deploy --only hosting` → restore config.
 
 ## 🔧 Troubleshooting
 
-**`bash deploy.sh` error REPLIT_BACKEND_URL tidak ditemukan** → Pastikan `.replit` punya `REPLIT_BACKEND_URL = "https://..."` di `[userenv.shared]`. Script otomatis baca dari sana jika env var tidak ter-export ke shell.
+**Video tidak muncul** → Cek koneksi ke `monsnode.com`, lihat log backend.
 
-**Video tidak muncul** → Cek koneksi ke `bokepcolmek.me`, lihat log backend untuk error scraping.
+**Video 403 saat diputar** → Pastikan frontend menggunakan URL proxy `/api/bh/proxy-video?url=...`, bukan direct URL `video.twimg.com`.
 
-**Thumbnail 404** → Gunakan endpoint `/api/bh/proxy-thumb?url=<thumb_url>` untuk bypass hotlink protection. Hanya menerima host dari whitelist (`bokepcolmek.me`, `i0-i3.wp.com`, `secure.gravatar.com`).
+**Ranking 24h page=2 kosong** → Normal — monsnode hanya punya ~40 video untuk 24h ranking (satu halaman). API return `videos: [], totalPages: page`.
 
-**Embed tidak bisa diputar** → Source mungkin butuh iframe (xhamster, xvideos, dll) — player sudah handle otomatis.
+**Thumbnail 404** → Gunakan `/api/bh/proxy-thumb?url=...`. Hanya menerima host dari whitelist.
 
-**Deploy gagal (E403 / CVE blocked)** → Pastikan tidak ada package dengan Critical CVE di `package.json`. Root `package.json` hanya boleh berisi package yang benar-benar dipakai.
-
-**Health check gagal saat publish** → Pastikan `PORT` tidak di-set di `[userenv.shared]` — biarkan Cloud Run inject PORT-nya sendiri.
-
-**Back button langsung keluar website** → Pastikan history guard script ada di atas ProPush SDK di HTML. Jika hilang, tambahkan kembali sebelum `<!-- ProPush Push Notification SDK -->`.
+**`bash deploy.sh` error REPLIT_BACKEND_URL** → Pastikan `.replit` punya `REPLIT_BACKEND_URL` di `[userenv.shared]`.

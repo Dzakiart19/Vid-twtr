@@ -7,7 +7,7 @@ const FRONTEND = path.join(__dirname, '../../frontend');
 
 // GET /api/health
 router.get('/api/health', (_req, res) => {
-  res.json({ success: true, message: 'TweetVid API is running (source: monsnode.com)' });
+  res.json({ success: true, message: 'X (Twitter) Video Tools API is running (source: monsnode.com)' });
 });
 
 // GET /api/config — resolves public backend URL

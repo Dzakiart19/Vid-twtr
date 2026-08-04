@@ -1,4 +1,4 @@
-# Frontend — Kampung Bokep
+# Frontend — X (Twitter) Video Tools
 
 Static frontend yang di-serve langsung oleh Express backend. Tidak ada build step — semua berjalan di browser dengan Tailwind CSS dari CDN.
 
@@ -6,116 +6,135 @@ Static frontend yang di-serve langsung oleh Express backend. Tidak ada build ste
 
 ```
 frontend/
-├── index.html                    # Homepage: video grid, nav kategori, search, pagination
-├── detail.html                   # Halaman detail: video player + info + related videos
-├── favicon.svg                   # Favicon (SVG, logo KB)
-├── config.js                     # Runtime config: set BACKEND_URL
-├── sw-check-permissions-d17db.js # ProPush service worker (push notification ads)
+├── index.html            # Homepage: grid video, nav Terbaru/Populer, period sub-nav,
+│                         #           sidebar mobile, mobile bottom nav, search bar
+├── detail.html           # Halaman detail: click-to-play player, related videos
+├── favicon.svg           # Favicon SVG (logo X/Twitter, biru)
+├── config.js             # Runtime config: set window.BACKEND_URL
+├── sw-check-permissions-d17db.js  # File lama (tidak dipakai aktif)
 └── js/
-    ├── script.js     # Logic homepage (state, fetch, render, pagination, ads)
-    ├── detail.js     # Logic detail page (player HLS/MP4/iframe, related, ads)
+    ├── script.js         # Logic homepage (state, fetch, render, nav, pagination, search)
+    ├── detail.js         # Logic detail (player via proxy-video, related, search)
     └── lib/
-        ├── ads.js        # ★ Sistem iklan directlink terpusat
         ├── api.js        # fetch wrappers → /api/bh/* (relative URL, baca error body)
-        ├── cards.js      # buildCard variants, skeleton, data-ad-click delegation
-        ├── nav.js        # Render nav + sidebar, markAdPending saat pilih kategori
+        ├── cards.js      # buildCard, buildRelatedCardList, buildRelatedCardGrid, skeleton
+        ├── nav.js        # loadAndRenderNav + updateActiveStates (Terbaru/Populer/period tabs)
         ├── pagination.js # Render tombol halaman dengan ellipsis
         ├── utils.js      # escHtml, escAttr (XSS-safe rendering)
-        └── icons.js      # Koleksi SVG icon inline (fill="currentColor")
+        └── icons.js      # SVG icon library monochrome (fill="currentColor")
 ```
 
 ## Halaman
 
 ### `index.html` + `script.js`
+
 - Grid video responsif: 2 → 3 → 4 → 5 → 6 kolom
-- Nav kategori featured (desktop) + sidebar semua kategori (mobile)
+- **Nav Terbaru/Populer** (desktop) + period sub-nav (24 Jam / 3 Hari / 1 Minggu) muncul saat Populer aktif
+- **Sidebar mobile**: Terbaru + Populer + period sub-items (collapse/expand)
+- **Mobile bottom nav**: Home + Populer
 - Search via URL param `?q=keyword`
-- Filter kategori via URL param `?cat=slug`
+- Ranking via URL param `?ranking=24h|3d|7d`
 - Pagination dengan `history.pushState` (no full reload, SPA)
 - Skeleton loading + empty state + error state dengan tombol **Coba Lagi** (`window.loadVideos`)
-- `firePendingAd()` dipanggil saat boot — tangkap iklan dari klik kategori sebelumnya
 
 ### `detail.html` + `detail.js`
-- Slug dibaca dari URL `/video/:slug`
-- **Player**: klik overlay → resolve embed URL → pilih mode:
-  - `.m3u8` → HLS.js (atau native jika browser support)
-  - `.mp4` / `.webm` → native `<video>`
-  - URL lainnya → `<iframe>` (xvideos, xhamster, fbplay, dll)
-  - Tidak ada embed → fallback ke link "Tonton di Sumber Asli"
-- Related videos: sidebar desktop + grid 2 kolom mobile (max 8)
+
+- Slug dibaca dari URL `/video/:slug` (slug = tweet ID numerik)
+- **Player**: klik overlay → resolve video URL via `proxy-video` backend:
+  - `.mp4` / `.m3u8` → native `<video>` (atau HLS.js untuk m3u8)
+  - Tidak ada URL → fallback ke tombol "Tonton di Sumber" (link monsnode.com)
+- **Tombol "Lihat di X"** — disembunyikan (pengguna stay di website)
+- Related videos: sidebar desktop (list) + grid 2 kolom mobile (max 8)
 - Error state dengan tombol **Coba Lagi** (`window.loadDetail`) dan **Kembali ke Home**
-- `firePendingAd()` dipanggil saat boot — tangkap iklan dari klik video card
 
-## Sistem Iklan Directlink (`js/lib/ads.js`)
+## Nav (`js/lib/nav.js`)
 
-Satu file konfigurasi untuk semua iklan. **Ganti URL cukup di satu tempat**:
+### `loadAndRenderNav(currentRanking)`
+- Render desktop period tabs ke `#desktopPeriodNav`
+- Show/hide `#periodSubNav` (muncul hanya saat Populer aktif)
+- Render sidebar period sub-items ke `#sidebarPeriodNav`
+- Show/hide `#sidebarPeriodNav`
 
-```javascript
-// frontend/js/lib/ads.js
-export const AD_URL = 'https://rm358.com/4/11476496'; // ← ganti di sini
-```
+### `updateActiveStates(currentRanking)`
+- Set class aktif/inaktif untuk: `#homeLink`, `#populerLink`, `.period-link`
+- Set class aktif/inaktif untuk sidebar: `#sidebarHomeLink`, `#sidebarPopulerLink`, `.sidebar-period-link`
+- Set class aktif/inaktif untuk mobile bottom nav: `#mobileHomeLink`, `#mobilePopulerLink`
 
-### Titik-titik iklan aktif
+### HTML anchor IDs yang dibutuhkan
 
-| Event | Mekanisme | Kapan fire |
-|-------|-----------|-----------|
-| Klik video card / related | Event delegation `[data-ad-click]` → `markAdPending()` | Saat page berikutnya load (`firePendingAd`) |
-| Klik play button | `fireAd()` sync | Saat overlay diklik (direct user gesture) |
-| Klik pagination | `fireAd()` sync | Di dalam `navigateTo()` (direct user gesture) |
-| Pilih kategori | `markAdPending()` via nav.js | Saat homepage berikutnya load (`firePendingAd`) |
+| ID | Lokasi | Fungsi |
+|----|--------|--------|
+| `homeLink` | Desktop nav | Tab Terbaru |
+| `populerLink` | Desktop nav | Tab Populer |
+| `periodSubNav` | Header | Row period sub-nav |
+| `desktopPeriodNav` | Header | Container period tabs |
+| `sidebarHomeLink` | Sidebar mobile | Item Terbaru |
+| `sidebarPopulerLink` | Sidebar mobile | Item Populer |
+| `sidebarPeriodNav` | Sidebar mobile | Container period sub-items |
+| `mobileHomeLink` | Bottom nav | Tab Home |
+| `mobilePopulerLink` | Bottom nav | Tab Populer |
 
-### Kenapa dua mekanisme berbeda?
+## Video Playback
 
-- **`fireAd()` direct** — dipanggil synchronous di dalam event handler click; browser mengklasifikasikannya sebagai user gesture sehingga `window.open()` tidak diblokir.
-- **localStorage flag + `firePendingAd()`** — untuk klik yang langsung menyebabkan navigasi (card → detail, kategori → index). Flag di-set sebelum navigasi, lalu `window.open()` dipanggil **tanpa setTimeout** di page-load berikutnya untuk kompatibilitas iOS Safari.
-
-### Event Delegation
-
-Semua `[data-ad-click]` link (video cards, related cards) ditangani oleh satu listener lewat `initAdClickDelegation()` — tidak ada inline `onclick` string di HTML yang di-generate.
-
-### Cooldown
-**15 detik** antar popup — standar industri untuk menghindari popup blocker browser. Sebelumnya 1 detik (terlalu agresif).
-
-## API Error Handling
-
-`api.js` membaca body JSON dari backend saat response tidak ok:
+Frontend **tidak** memanggil `video.twimg.com` langsung (akan 403). Semua URL video dibungkus proxy:
 
 ```javascript
-// Error dari backend → tampil pesan informatif, bukan "HTTP 503"
-// "Sumber sedang tidak tersedia (502). Coba lagi nanti."
+function toProxyUrl(rawUrl) {
+  const base = (window.BACKEND_URL || '') + '/api/bh/proxy-video';
+  return `${base}?url=${encodeURIComponent(rawUrl)}`;
+}
 ```
+
+Browser kemudian:
+1. Kirim `Range: bytes=0-N` untuk seeking → backend forward ke twimg → return 206 Partial Content
+
+## API Calls
+
+`api.js` menggunakan relative URL — tidak ada hardcode domain:
+
+```javascript
+const BASE = (window.BACKEND_URL || '') + '/api/bh';
+fetch(`${BASE}/videos?page=1`)
+fetch(`${BASE}/ranking?period=24h`)
+fetch(`${BASE}/search?q=keyword`)
+fetch(`${BASE}/video/${slug}`)
+```
+
+Error dari backend dibaca dari body JSON: `{ error: "..." }` → tampil sebagai pesan user-friendly.
 
 ## Routing
 
-Semua URL non-file di-handle Express → dikembalikan ke `index.html` atau `detail.html`:
-
 ```
-/                 → index.html
-/detail           → detail.html
-/video/:slug      → detail.html (slug dibaca JS dari location.pathname)
-/?q=...           → index.html (search)
-/?cat=...         → index.html (kategori)
-/*                → index.html (SPA fallback)
+/                     → index.html (Terbaru)
+/?ranking=24h         → index.html (Populer 24 Jam)
+/?ranking=3d          → index.html (Populer 3 Hari)
+/?ranking=7d          → index.html (Populer 1 Minggu)
+/?q=keyword           → index.html (Search)
+/video/:slug          → detail.html
+/*                    → index.html (SPA fallback)
 ```
 
-## config.js
+## `config.js`
 
-Runtime config yang resolve `BACKEND_URL`:
+```javascript
+// Di Replit dev/preview (*.replit.dev, localhost)
+window.BACKEND_URL = ''          // → pakai relative URL /api/bh/*
 
-```
-Replit dev/preview  → BACKEND_URL = '' (relative, langsung ke server Express)
-Firebase production → BACKEND_URL = 'https://xxx.replit.app' (di-inject deploy.sh)
+// Di Firebase production
+window.BACKEND_URL = 'https://xxx.replit.app'  // di-inject deploy.sh
 ```
 
 ## Design System
 
 - **Background**: `#1E1E1E` dark gray (`bg-[#1e1e1e]`)
-- **Surface**: `zinc-800` (#27272a) / `zinc-700` (#3f3f46)
+- **Surface**: `zinc-800` / `zinc-700`
 - **Border**: `zinc-700` / `zinc-600`
-- **Aksen (CTA)**: `red-600` / `red-500` (tombol, active state, logo KB)
+- **Aksen (CTA)**: `blue-600` / `blue-500` (tombol, active state)
+- **Aksen Logo**: `#FF9000` orange — badge "VideoTools" pada wordmark (gaya Pornhub)
 - **Teks**: `zinc-50` → `zinc-400` (hierarchy)
 - **Font**: Plus Jakarta Sans (Google Fonts)
-- **CSS framework**: Tailwind CSS via `cdn.tailwindcss.com` (no build step)
-- **Icon**: SVG inline custom (`js/lib/icons.js`)
-- **Scrollbar custom**: `#1e1e1e` track, `#555555` thumb
-- **Skeleton animation**: shimmer gradient (`#2a2a2a` → `#333333`)
+- **CSS framework**: Tailwind CDN (`cdn.tailwindcss.com`) — no build step
+- **Icon**: SVG inline monochrome, `js/lib/icons.js`
+- **Scrollbar**: `#1e1e1e` track, `#555555` thumb
+- **Skeleton**: shimmer gradient `#2a2a2a` → `#333333`
+- **Card hover**: `transform: scale(1.06)` pada thumbnail

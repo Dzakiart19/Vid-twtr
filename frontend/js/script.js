@@ -1,4 +1,4 @@
-// Homepage — TweetVid (monsnode.com mirror)
+// Homepage — X (Twitter) Video Tools (monsnode.com mirror)
 import { fetchVideos, fetchRanking, fetchSearch } from './lib/api.js';
 import { buildCard, showSkeleton, hideSkeleton }  from './lib/cards.js';
 import { renderPagination }                        from './lib/pagination.js';

@@ -1,4 +1,4 @@
-// Detail page — TweetVid (monsnode.com mirror)
+// Detail page — X (Twitter) Video Tools (monsnode.com mirror)
 import { fetchVideoDetail, fetchEmbed }             from './lib/api.js';
 import { buildRelatedCardGrid, buildRelatedCardList } from './lib/cards.js';
 import { escHtml, escAttr }                          from './lib/utils.js';
@@ -46,7 +46,7 @@ function renderVideo(data) {
 
   // Meta
   const username = data.username || data.title || 'unknown';
-  document.getElementById('pageTitle').textContent   = `@${username} — TweetVid`;
+  document.getElementById('pageTitle').textContent   = `@${username} — X (Twitter) Video Tools`;
   document.getElementById('pageMeta').setAttribute('content', `Video Twitter dari @${username}`);
 
   // Thumbnail
