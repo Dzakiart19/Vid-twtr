@@ -72,12 +72,8 @@ function renderVideo(data) {
   document.getElementById('videoCategories')?.classList.add('hidden');
   document.getElementById('videoDesc')?.classList.add('hidden');
 
-  // Tweet link button
-  const tweetLinkEl = document.getElementById('tweetLink');
-  if (tweetLinkEl && data.tweetUrl) {
-    tweetLinkEl.href = data.tweetUrl;
-    tweetLinkEl.classList.remove('hidden');
-  }
+  // Tweet link — disembunyikan agar pengunjung stay di web
+  document.getElementById('tweetLink')?.classList.add('hidden');
 
   // ── Player setup ──────────────────────────────────────────────────────
   const overlay = document.getElementById('playerOverlay');
