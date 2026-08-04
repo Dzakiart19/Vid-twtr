@@ -1,15 +1,14 @@
-// Homepage — BokepHunter
-import { fetchVideos, fetchCategory, fetchSearch } from './lib/api.js';
-import { buildCard, showSkeleton, hideSkeleton }   from './lib/cards.js';
-import { renderPagination }                         from './lib/pagination.js';
-import { loadAndRenderCategories, updateActiveStates, catMap } from './lib/nav.js';
-import { fireAd, firePendingAd, initAdClickDelegation } from './lib/ads.js';
+// Homepage — TweetVid (monsnode.com mirror)
+import { fetchVideos, fetchRanking, fetchSearch } from './lib/api.js';
+import { buildCard, showSkeleton, hideSkeleton }  from './lib/cards.js';
+import { renderPagination }                        from './lib/pagination.js';
+import { loadAndRenderNav, updateActiveStates }    from './lib/nav.js';
 
 // ── State ─────────────────────────────────────────────────────────────────────
-let currentPage   = 1;
-let currentCat    = null;
-let currentSearch = null;
-let isLoading     = false;
+let currentPage    = 1;
+let currentRanking = null; // '24h' | '3d' | '7d' | null
+let currentSearch  = null;
+let isLoading      = false;
 
 // ── DOM refs ──────────────────────────────────────────────────────────────────
 const videoGrid  = document.getElementById('videoGrid');
@@ -20,24 +19,19 @@ const pageTitle  = document.getElementById('pageTitle');
 
 // ── Parse URL params ──────────────────────────────────────────────────────────
 function initFromURL() {
-  const params  = new URLSearchParams(location.search);
-  currentPage   = parseInt(params.get('page') || '1');
-  currentCat    = params.get('cat')  || null;
-  currentSearch = params.get('q')    || null;
+  const params   = new URLSearchParams(location.search);
+  currentPage    = parseInt(params.get('page') || '1');
+  currentRanking = params.get('ranking') || null;
+  currentSearch  = params.get('q')       || null;
 
-  // Filter bar hanya di homepage
-  const filterBar = document.getElementById('filterButtons');
-  if (filterBar) filterBar.style.display = (!currentCat && !currentSearch) ? '' : 'none';
-
-  updateActiveStates(currentCat);
-
+  updateActiveStates(currentRanking);
 
   // Page title
   if (currentSearch) {
     pageTitle.textContent = `Hasil: "${currentSearch}"`;
-  } else if (currentCat) {
-    const c = catMap[currentCat];
-    pageTitle.textContent = c ? c.name : currentCat;
+  } else if (currentRanking) {
+    const labels = { '24h': '🔥 Trending 24 Jam', '3d': '📅 Trending 3 Hari', '7d': '📆 Trending 1 Minggu' };
+    pageTitle.textContent = labels[currentRanking] || 'Trending';
   } else {
     pageTitle.textContent = 'Video Terbaru';
   }
@@ -51,9 +45,9 @@ async function loadVideos() {
 
   try {
     let data;
-    if (currentSearch)    data = await fetchSearch(currentSearch, currentPage);
-    else if (currentCat)  data = await fetchCategory(currentCat,  currentPage);
-    else                  data = await fetchVideos(currentPage);
+    if (currentSearch)        data = await fetchSearch(currentSearch, currentPage);
+    else if (currentRanking)  data = await fetchRanking(currentRanking, currentPage);
+    else                      data = await fetchVideos(currentPage);
 
     hideSkeleton();
 
@@ -76,7 +70,6 @@ async function loadVideos() {
 }
 
 function navigateTo(page) {
-  fireAd(); // ← iklan saat klik pagination (user gesture langsung)
   currentPage = page;
   const params = new URLSearchParams(location.search);
   params.set('page', page);
@@ -109,7 +102,6 @@ document.getElementById('menuToggle').addEventListener('click', () => {
   document.getElementById('mobileOverlay').classList.remove('hidden');
 });
 
-// closeSidebar dipanggil dari onclick di HTML, perlu expose ke global
 window.closeSidebar = () => {
   document.getElementById('mobileSidebar').classList.add('-translate-x-full');
   document.getElementById('mobileOverlay').classList.add('hidden');
@@ -118,14 +110,12 @@ window.closeSidebar = () => {
 // ── Browser navigation ────────────────────────────────────────────────────────
 window.addEventListener('popstate', () => { initFromURL(); loadVideos(); });
 
-// ── Expose ke global scope (dipanggil dari onclick HTML) ──────────────────────
+// ── Expose ke global scope ────────────────────────────────────────────────────
 window.loadVideos = loadVideos;
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
 (async () => {
-  firePendingAd();           // ← iklan pending dari klik video/kategori sebelumnya
-  initAdClickDelegation();   // ← pasang event delegation untuk semua [data-ad-click]
-  await loadAndRenderCategories();
+  loadAndRenderNav(new URLSearchParams(location.search).get('ranking'));
   initFromURL();
   loadVideos();
 })();

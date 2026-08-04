@@ -1,16 +1,12 @@
-// /api/bh/proxy-thumb — proxy thumbnail agar tidak diblokir hotlink
+// /api/bh/proxy-thumb — proxy thumbnail dari pbs.twimg.com
 const express = require('express');
 const axios   = require('axios');
 const router  = express.Router();
 
-// Domain yang diizinkan untuk proxy thumbnail (whitelist SSRF protection)
+// Domain yang diizinkan (whitelist SSRF protection)
 const ALLOWED_THUMB_HOSTS = [
-  'bokepcolmek.me',
-  'i0.wp.com',
-  'i1.wp.com',
-  'i2.wp.com',
-  'i3.wp.com',
-  'secure.gravatar.com',
+  'pbs.twimg.com',
+  'monsnode.com',
 ];
 
 router.get('/proxy-thumb', async (req, res) => {
@@ -28,11 +24,11 @@ router.get('/proxy-thumb', async (req, res) => {
       responseType: 'arraybuffer',
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        'Referer':    'https://bokepcolmek.me/',
+        'Referer':    'https://monsnode.com/',
         'Accept':     'image/*,*/*',
       },
       timeout: 10_000,
-      maxRedirects: 5,
+      maxRedirects: 3,
     });
 
     res.set('Content-Type', resp.headers['content-type'] || 'image/jpeg');

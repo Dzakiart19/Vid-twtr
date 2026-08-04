@@ -1,43 +1,51 @@
-// Core scraper — menggunakan lib/* sebagai building blocks
+// Core scraper — monsnode.com (Twitter video aggregator)
 const { fetchPage, BASE_URL } = require('./lib/fetcher');
 const { getCached, setCache } = require('./lib/cache');
-const { decodeHtml, parseDuration, formatRelativeDate } = require('./lib/helpers');
-const { parseVideoCards, parseTotalPages } = require('./lib/parser');
-const { getCategories } = require('./lib/categories');
+const { parseVideoCards, hasMorePages } = require('./lib/parser');
 
-const MAX_PAGE = 2000; // batas halaman wajar, cegah request page=9999
+const MAX_PAGE = 200;
 
-// ── Homepage ──────────────────────────────────────────────────────────────────
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function buildTotalPages(html, page) {
+  return hasMorePages(html) ? page + 5 : page;
+}
+
+// ── Homepage (latest videos) ──────────────────────────────────────────────────
 async function scrapeHomepage(page = 1) {
   page = parseInt(page);
   if (isNaN(page) || page < 1) page = 1;
   if (page > MAX_PAGE) page = MAX_PAGE;
-  const url  = page === 1 ? `${BASE_URL}/` : `${BASE_URL}/page/${page}/`;
+
+  // monsnode: page 1 = /, page N = /?page=N-1
+  const url = page === 1 ? `${BASE_URL}/` : `${BASE_URL}/?page=${page - 1}`;
   const html = await fetchPage(url);
+  const videos = parseVideoCards(html);
+
   return {
-    videos:     parseVideoCards(html),
-    totalPages: Math.max(parseTotalPages(html), 1),
+    videos,
+    totalPages: buildTotalPages(html, page),
     page,
   };
 }
 
-// ── Category ──────────────────────────────────────────────────────────────────
-async function scrapeCategory(slug, page = 1) {
+// ── Ranking ────────────────────────────────────────────────────────────────────
+async function scrapeRanking(period = '24h', page = 1) {
   page = parseInt(page);
   if (isNaN(page) || page < 1) page = 1;
   if (page > MAX_PAGE) page = MAX_PAGE;
-  const url  = page === 1
-    ? `${BASE_URL}/kategori/${slug}/`
-    : `${BASE_URL}/kategori/${slug}/page/${page}/`;
-  const html = await fetchPage(url);
+  if (!['24h', '3d', '7d'].includes(period)) period = '24h';
 
-  const h1M  = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
-  const title = h1M ? decodeHtml(h1M[1].replace(/<[^>]+>/g, '').trim()) : slug;
+  const base = `${BASE_URL}/?ranking=1&period=${period}`;
+  const url  = page === 1 ? base : `${base}&page=${page - 1}`;
+  const html = await fetchPage(url);
+  const videos = parseVideoCards(html);
 
   return {
-    videos:     parseVideoCards(html),
-    totalPages: Math.max(parseTotalPages(html), 1),
-    page, slug, title,
+    videos,
+    totalPages: buildTotalPages(html, page),
+    page,
+    period,
   };
 }
 
@@ -46,126 +54,147 @@ async function scrapeSearch(q, page = 1) {
   page = parseInt(page);
   if (isNaN(page) || page < 1) page = 1;
   if (page > MAX_PAGE) page = MAX_PAGE;
-  const url  = page === 1
-    ? `${BASE_URL}/?s=${encodeURIComponent(q)}`
-    : `${BASE_URL}/page/${page}/?s=${encodeURIComponent(q)}`;
+
+  const base = `${BASE_URL}/search.php?search=${encodeURIComponent(q)}&u=ja`;
+  const url  = page === 1 ? base : `${base}&page=${page - 1}`;
   const html = await fetchPage(url);
+  const videos = parseVideoCards(html);
+
   return {
-    videos:     parseVideoCards(html),
-    totalPages: Math.max(parseTotalPages(html), 1),
-    page, q,
+    videos,
+    totalPages: buildTotalPages(html, page),
+    page,
+    q,
   };
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+// ── Fetch video URL from twjn.php (base64 encoded) ───────────────────────────
+async function fetchVideoUrl(dbId) {
+  const cacheKey = `twjn_${dbId}`;
+  const cached   = getCached(cacheKey);
+  if (cached) return cached;
 
-/**
- * Deteksi apakah halaman yang di-fetch adalah benar-benar halaman video detail.
- * Sumber site me-redirect slug tidak valid ke homepage (HTTP 200),
- * sehingga kita perlu validasi konten secara manual.
- */
-function isVideoDetailPage(html) {
-  return (
-    html.includes('article:published_time') ||
-    html.includes('itemprop="embedURL"')    ||
-    html.includes('itemprop="duration"')
-  );
-}
+  const url  = `${BASE_URL}/twjn.php?v=${dbId}`;
+  const html = await fetchPage(url);
 
-/**
- * Parse kategori dari bagian konten artikel (bukan nav menu).
- * Sumber site memiliki nav menu yang memuat SEMUA kategori — untuk menghindari
- * polusi, kita scope pencarian ke dalam <div class="entry-content ..."> saja.
- * Fallback ke seluruh HTML jika entry-content tidak ditemukan.
- */
-function parseCategoriesFromContent(html, allCats) {
-  const catMap = Object.fromEntries(allCats.map(c => [c.slug, c]));
+  // Extract all atob('...') calls — first = video URL, second = tweet URL
+  const atobMatches = [...html.matchAll(/atob\('([A-Za-z0-9+/=]+)'\)/g)];
 
-  // Ambil hanya bagian entry-content agar tidak mengambil kategori dari nav
-  const contentStart = html.indexOf('class="entry-content');
-  const contentEnd   = html.indexOf('id="related-videos"');
-  const scope = contentStart >= 0
-    ? html.substring(contentStart, contentEnd > contentStart ? contentEnd : contentStart + 8000)
-    : html;
+  let videoUrl = '';
+  let tweetUrl = '';
 
-  const seen       = new Set();
-  const categories = [];
-  const re         = /href="[^"]*\/kategori\/([^"\/]+)\/?["\/]/g;
-  let m;
-  while ((m = re.exec(scope)) !== null) {
-    const catSlug = m[1];
-    if (seen.has(catSlug)) continue;
-    seen.add(catSlug);
-    const info = catMap[catSlug];
-    categories.push({
-      slug: catSlug,
-      name: info
-        ? info.name
-        : catSlug.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' '),
-    });
+  if (atobMatches.length >= 1) {
+    try { videoUrl = Buffer.from(atobMatches[0][1], 'base64').toString('utf-8'); } catch (_) {}
   }
-  return categories;
+  if (atobMatches.length >= 2) {
+    try { tweetUrl = Buffer.from(atobMatches[1][1], 'base64').toString('utf-8'); } catch (_) {}
+  }
+
+  const result = { videoUrl, tweetUrl };
+  if (videoUrl) setCache(cacheKey, result);
+  return result;
 }
 
 // ── Video detail ──────────────────────────────────────────────────────────────
 async function scrapeVideoDetail(slug) {
-  const url  = `${BASE_URL}/vids/${slug}/`;
+  // slug = tweet ID (numeric string)
+  const url  = `${BASE_URL}/v${slug}`;
   const html = await fetchPage(url);
 
-  // FIX #2: Deteksi redirect ke homepage (slug tidak valid)
-  // Source site mengembalikan HTTP 200 + homepage untuk slug apapun,
-  // sehingga kita harus validasi konten halaman secara manual.
-  if (!isVideoDetailPage(html)) {
+  // Validate this is an actual detail page (not homepage fallback)
+  if (!html.includes('redirect.php?v=') || !html.includes('class="container"')) {
     const err = new Error('SOURCE_404');
     err.sourceStatus = 404;
     throw err;
   }
 
-  const title       = (m => m ? decodeHtml(m[1]) : slug)(html.match(/property="og:title"\s+content="([^"]+)"/));
-  const description = (m => m ? decodeHtml(m[1]) : '')(html.match(/property="og:description"\s+content="([^"]+)"/));
-  const thumbnail   = (m => m ? m[1] : '')(html.match(/itemprop="thumbnailUrl"\s+content="([^"]+)"/));
-  const duration    = parseDuration((html.match(/itemprop="duration"\s+content="([^"]+)"/) || [])[1] || '');
-  const postedAt    = (html.match(/property="article:published_time"\s+content="([^"]+)"/) || [])[1] || '';
-  const postedAgo   = formatRelativeDate(postedAt);
+  // Username from page <title>
+  const titleM  = html.match(/<title>([^|<]+)/);
+  const username = titleM ? titleM[1].trim() : 'unknown';
 
-  // Embed URL
-  const embedM   = html.match(/itemprop="embedURL"\s+content="([^"]+)"/);
-  const embedUrl = embedM ? embedM[1] : '';
-  if (embedUrl) setCache(`embed_${slug}`, embedUrl);
+  // Thumbnail from img inside .left-column
+  const thumbM   = html.match(/class="left-column"[\s\S]{0,500}?<img[^>]+src="([^"]+)"/);
+  const thumbnail = thumbM ? thumbM[1] : '';
 
-  // FIX #1: Parse kategori dari entry-content (bukan body class yang tidak ada)
-  const categories = parseCategoriesFromContent(html, getCategories());
+  // DB ID from first redirect.php link in left-column
+  const dbM  = html.match(/class="left-column"[\s\S]{0,200}?redirect\.php\?v=(\d+)/);
+  const dbId = dbM ? dbM[1] : '';
 
-  // Related videos
-  const relIdx = html.indexOf('id="related-videos"');
-  const related = relIdx >= 0
-    ? parseVideoCards(html.substring(relIdx)).slice(0, 12)
+  // Fetch video URL from twjn.php
+  let videoUrl = '';
+  let tweetUrl = '';
+  if (dbId) {
+    try {
+      const result = await fetchVideoUrl(dbId);
+      videoUrl = result.videoUrl;
+      tweetUrl = result.tweetUrl;
+    } catch (e) {
+      console.warn('[DETAIL] failed to fetch video URL:', e.message);
+    }
+  }
+
+  // Cache embed URL
+  if (videoUrl) setCache(`embed_${slug}`, videoUrl);
+
+  // Related videos from #scroll div
+  const scrollIdx = html.indexOf('id="scroll"');
+  const related   = scrollIdx >= 0
+    ? parseVideoCards(html.substring(scrollIdx)).slice(0, 12)
     : [];
 
-  return { slug, title, description, thumbnail, duration, postedAgo, postedAt, categories, related, embedUrl, views: '', likes: '' };
+  return {
+    slug,
+    title:       username,
+    username,
+    description: '',
+    thumbnail,
+    duration:    '',
+    postedAgo:   '',
+    postedAt:    '',
+    categories:  [],
+    related,
+    embedUrl:    videoUrl,
+    videoUrl,
+    tweetUrl,
+    dbId,
+    views:  '',
+    likes:  '',
+  };
 }
 
-// ── Embed URL resolver ────────────────────────────────────────────────────────
+// ── Resolve embed URL (used by /embed endpoint) ───────────────────────────────
 async function resolveEmbedUrl(slug) {
-  const key    = `embed_${slug}`;
-  const cached = getCached(key);
+  const cacheKey = `embed_${slug}`;
+  const cached   = getCached(cacheKey);
   if (cached) return cached;
 
   try {
-    const html = await fetchPage(`${BASE_URL}/vids/${slug}/`);
-
-    // Jangan resolve embed jika halaman bukan video detail
-    if (!isVideoDetailPage(html)) return null;
-
-    const embedM = html.match(/itemprop="embedURL"\s+content="([^"]+)"/);
-    if (embedM) { setCache(key, embedM[1]); return embedM[1]; }
-
-    const iframeM = html.match(/<div[^>]+video-player[^>]*>[\s\S]*?<iframe[^>]+src="([^"]+)"/);
-    if (iframeM) { setCache(key, iframeM[1]); return iframeM[1]; }
+    const data = await scrapeVideoDetail(slug);
+    if (data.videoUrl) {
+      setCache(cacheKey, data.videoUrl);
+      return data.videoUrl;
+    }
   } catch (e) {
     console.error('[RESOLVE-EMBED]', e.message);
   }
   return null;
 }
 
-module.exports = { scrapeHomepage, scrapeCategory, scrapeSearch, scrapeVideoDetail, resolveEmbedUrl, getCategories };
+// ── Ranking period list ───────────────────────────────────────────────────────
+function getRankingPeriods() {
+  return [
+    { value: '24h', label: '24 Jam' },
+    { value: '3d',  label: '3 Hari' },
+    { value: '7d',  label: '1 Minggu' },
+  ];
+}
+
+module.exports = {
+  scrapeHomepage,
+  scrapeRanking,
+  scrapeSearch,
+  scrapeVideoDetail,
+  resolveEmbedUrl,
+  fetchVideoUrl,
+  getRankingPeriods,
+};

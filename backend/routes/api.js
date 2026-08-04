@@ -1,17 +1,17 @@
-// /api/bh/* — semua endpoint data video
+// /api/bh/* — semua endpoint data video (monsnode.com)
 const express = require('express');
 const router  = express.Router();
 
 const {
   scrapeHomepage,
-  scrapeCategory,
+  scrapeRanking,
   scrapeSearch,
   scrapeVideoDetail,
   resolveEmbedUrl,
-  getCategories,
+  getRankingPeriods,
 } = require('../scraper');
 
-// ── Helper: map fetcher error → HTTP status + pesan user-friendly ─────────────
+// ── Helper: map fetcher error → HTTP status ───────────────────────────────────
 function handleScraperError(e, res) {
   const msg = e.message || '';
   if (msg === 'SOURCE_TIMEOUT') {
@@ -38,21 +38,20 @@ router.get('/videos', async (req, res) => {
   }
 });
 
-// GET /api/bh/categories
-router.get('/categories', (_req, res) => {
-  res.json(getCategories());
-});
-
-// GET /api/bh/category/:slug?page=
-router.get('/category/:slug', async (req, res) => {
+// GET /api/bh/ranking?period=24h|3d|7d&page=
+router.get('/ranking', async (req, res) => {
   try {
-    const { slug } = req.params;
-    const { page = 1 } = req.query;
-    res.json(await scrapeCategory(slug, page));
+    const { period = '24h', page = 1 } = req.query;
+    res.json(await scrapeRanking(period, page));
   } catch (e) {
-    console.error('[API] /category', e.message);
+    console.error('[API] /ranking', e.message);
     handleScraperError(e, res);
   }
+});
+
+// GET /api/bh/ranking-periods
+router.get('/ranking-periods', (_req, res) => {
+  res.json(getRankingPeriods());
 });
 
 // GET /api/bh/search?q=&page=
@@ -81,7 +80,7 @@ router.get('/video/:slug', async (req, res) => {
 router.get('/video/:slug/embed', async (req, res) => {
   try {
     const embedUrl = await resolveEmbedUrl(req.params.slug);
-    const isDirect = embedUrl && (embedUrl.includes('.m3u8') || embedUrl.includes('.mp4'));
+    const isDirect = embedUrl && (embedUrl.includes('.mp4') || embedUrl.includes('.m3u8') || embedUrl.includes('.webm'));
     res.json({ embedUrl: embedUrl || null, type: isDirect ? 'direct' : 'iframe' });
   } catch (e) {
     console.error('[API] /embed', e.message);

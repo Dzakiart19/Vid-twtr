@@ -4,9 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>Kampung Bokep — Video 18+ HD Terbaru</title>
-  <meta name="description" content="Nonton video bokep terbaru, viral, dan terlengkap di Kampung Bokep.">
-  <meta name="pushsdk" content="074da8d33ed888fb7f717174880a7a87">
+  <title>TweetVid — Twitter Video Explorer</title>
+  <meta name="description" content="Jelajahi video Twitter terbaru dan trending di TweetVid.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,6 +19,7 @@
     body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
     .thumb-img { transition: transform 0.35s ease; }
     .hover-card:hover .thumb-img { transform: scale(1.06); }
+    .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #1e1e1e; }
     ::-webkit-scrollbar-thumb { background: #555555; border-radius: 3px; }
@@ -43,18 +43,20 @@
 
       <!-- Logo -->
       <a href="/" class="flex items-center gap-2 shrink-0">
-        <div class="h-7 w-7 rounded-lg bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center text-white font-black text-[11px] tracking-tight shadow-lg">KB</div>
-        <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">Kampung Bokep</span>
+        <div class="h-7 w-7 rounded-lg bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white shadow-lg">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.266 5.638L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg>
+        </div>
+        <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">TweetVid</span>
       </a>
 
-      <!-- Desktop Nav (diisi JS) -->
+      <!-- Desktop Nav (Home + Ranking periods — diisi JS) -->
       <nav class="hidden sm:flex items-center gap-1 overflow-x-auto scrollbar-hide flex-1" id="desktopNav">
         <a href="/" id="homeLink"
-          class="shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all border border-red-500/50 bg-zinc-700/60 text-white">
+          class="shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all border border-blue-500/50 bg-zinc-700/60 text-white">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg>
-          <span>Home</span>
+          <span>Terbaru</span>
         </a>
-        <!-- kategori featured dirender JS -->
+        <!-- ranking period links dirender JS -->
       </nav>
 
       <!-- Search toggle -->
@@ -69,9 +71,9 @@
     <!-- Search bar -->
     <div id="searchBar" class="hidden mt-2 pb-1">
       <form id="searchForm" class="flex gap-2">
-        <input id="searchInput" type="text" placeholder="Cari video..." autocomplete="off"
-          class="flex-1 rounded-xl bg-zinc-800/60 border border-zinc-600/50 px-4 py-2 text-sm text-zinc-50 placeholder-zinc-500/50 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500/50">
-        <button type="submit" class="rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2 text-sm font-semibold text-white transition-colors">Cari</button>
+        <input id="searchInput" type="text" placeholder="Cari username atau kata kunci..." autocomplete="off"
+          class="flex-1 rounded-xl bg-zinc-800/60 border border-zinc-600/50 px-4 py-2 text-sm text-zinc-50 placeholder-zinc-500/50 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50">
+        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition-colors">Cari</button>
       </form>
     </div>
   </div>
@@ -81,17 +83,17 @@
 <div id="mobileOverlay" class="fixed inset-0 z-[60] bg-black/60 hidden sm:hidden" onclick="closeSidebar()"></div>
 <div id="mobileSidebar" class="fixed inset-y-0 left-0 z-[70] w-72 bg-[#1e1e1e] border-r border-zinc-700/50 shadow-2xl transform -translate-x-full transition-transform duration-250 sm:hidden overflow-y-auto">
   <div class="flex items-center justify-between p-4 border-b border-zinc-700/50">
-    <span class="font-extrabold text-white text-sm">Semua Kategori</span>
+    <span class="font-extrabold text-white text-sm">Menu</span>
     <button onclick="closeSidebar()" class="w-7 h-7 flex items-center justify-center text-zinc-500 hover:text-white rounded-lg hover:bg-zinc-700/40 transition-colors">
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M5.47 5.47a.75.75 0 011.06 0L12 10.94l5.47-5.47a.75.75 0 111.06 1.06L13.06 12l5.47 5.47a.75.75 0 11-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 01-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 010-1.06z" clip-rule="evenodd"/></svg>
     </button>
   </div>
   <div class="p-3 space-y-0.5" id="sidebarNav">
-    <a href="/" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-zinc-300 hover:bg-zinc-700/40 transition-colors">
+    <a href="/" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-zinc-300 hover:bg-zinc-700/40 transition-colors" id="mobileHomeLink">
       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg>
-      <span>Home</span>
+      <span>Terbaru</span>
     </a>
-    <!-- semua kategori dirender JS -->
+    <!-- ranking links dirender JS -->
   </div>
 </div>
 
@@ -99,14 +101,8 @@
 <main class="mx-auto max-w-[1400px] px-3 sm:px-5 py-4 sm:py-6">
 
   <!-- Page header -->
-  <div class="flex items-center justify-between gap-3 mb-3 sm:mb-4 flex-wrap">
+  <div class="flex items-center gap-3 mb-3 sm:mb-4 flex-wrap">
     <h1 id="pageTitle" class="text-lg sm:text-2xl font-bold text-white tracking-tight">Video Terbaru</h1>
-    <div id="filterButtons" class="flex gap-1 sm:gap-1.5 flex-wrap">
-      <button data-filter="terbaru" class="filter-btn active flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all bg-red-600 text-white border border-red-500">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M9 4.5a.75.75 0 01.721.544l.813 2.846a3.75 3.75 0 002.576 2.576l2.846.813a.75.75 0 010 1.442l-2.846.813a3.75 3.75 0 00-2.576 2.576l-.813 2.846a.75.75 0 01-1.442 0l-.813-2.846a3.75 3.75 0 00-2.576-2.576l-2.846-.813a.75.75 0 010-1.442l2.846-.813A3.75 3.75 0 007.466 7.89l.813-2.846A.75.75 0 019 4.5zM18 1.5a.75.75 0 01.728.568l.258 1.036c.236.94.97 1.674 1.91 1.91l1.036.258a.75.75 0 010 1.456l-1.036.258c-.94.236-1.674.97-1.91 1.91l-.258 1.036a.75.75 0 01-1.456 0l-.258-1.036a2.625 2.625 0 00-1.91-1.91l-1.036-.258a.75.75 0 010-1.456l1.036-.258a2.625 2.625 0 001.91-1.91l.258-1.036A.75.75 0 0118 1.5z" clip-rule="evenodd"/></svg>
-        Terbaru
-      </button>
-    </div>
   </div>
 
   <!-- Video Grid -->
@@ -124,10 +120,10 @@
   <!-- Empty State -->
   <div id="emptyState" class="hidden text-center py-20">
     <div class="mx-auto w-12 h-12 text-zinc-700 mb-4">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M1.5 5.625c0-1.036.84-1.875 1.875-1.875h17.25c1.035 0 1.875.84 1.875 1.875v12.75c0 1.035-.84 1.875-1.875 1.875H3.375A1.875 1.875 0 011.5 18.375V5.625zm1.5 0v1.5c0 .207.168.375.375.375h1.5a.375.375 0 00.375-.375v-1.5a.375.375 0 00-.375-.375h-1.5A.375.375 0 003 5.625zm16.125-.375a.375.375 0 00-.375.375v1.5c0 .207.168.375.375.375h1.5A.375.375 0 0021 7.125v-1.5a.375.375 0 00-.375-.375h-1.5zM21 9.375A.375.375 0 0020.625 9h-1.5a.375.375 0 00-.375.375v1.5c0 .207.168.375.375.375h1.5a.375.375 0 00.375-.375v-1.5zm0 3.75a.375.375 0 00-.375-.375h-1.5a.375.375 0 00-.375.375v1.5c0 .207.168.375.375.375h1.5a.375.75 0 00.375-.375v-1.5zm0 3.75a.375.375 0 00-.375-.375h-1.5a.375.375 0 00-.375.375v1.5c0 .207.168.375.375.375h1.5a.375.375 0 00.375-.375v-1.5zM4.875 18.75a.375.375 0 00.375-.375v-1.5a.375.375 0 00-.375-.375h-1.5a.375.375 0 00-.375.375v1.5c0 .207.168.375.375.375h1.5zM3.375 15h1.5a.375.375 0 00.375-.375v-1.5a.375.375 0 00-.375-.375h-1.5a.375.375 0 00-.375.375v1.5c0 .207.168.375.375.375zm0-3.75h1.5a.375.375 0 00.375-.375v-1.5A.375.375 0 004.875 9h-1.5A.375.375 0 003 9.375v1.5c0 .207.168.375.375.375zm4.125 0a.75.75 0 000 1.5h9a.75.75 0 000-1.5h-9z" clip-rule="evenodd"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.266 5.638L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg>
     </div>
     <p class="text-zinc-400 font-semibold text-lg">Tidak ada video ditemukan</p>
-    <p class="text-zinc-500/60 text-sm mt-1">Coba kata kunci lain atau kategori lain</p>
+    <p class="text-zinc-500/60 text-sm mt-1">Coba kata kunci lain</p>
   </div>
 
   <!-- Error State -->
@@ -137,7 +133,7 @@
     </div>
     <p class="text-zinc-400 font-semibold text-lg">Gagal memuat video</p>
     <p id="errorMsg" class="text-zinc-500/60 text-sm mt-1"></p>
-    <button onclick="loadVideos()" class="mt-4 rounded-xl bg-red-600 hover:bg-red-500 px-6 py-2 text-sm font-semibold text-white transition-colors">Coba Lagi</button>
+    <button onclick="loadVideos()" class="mt-4 rounded-xl bg-blue-600 hover:bg-blue-500 px-6 py-2 text-sm font-semibold text-white transition-colors">Coba Lagi</button>
   </div>
 
   <!-- Pagination -->
@@ -147,7 +143,7 @@
   </div>
 </main>
 
-<!-- Mobile Bottom Nav — Home only -->
+<!-- Mobile Bottom Nav -->
 <nav class="sm:hidden fixed bottom-0 inset-x-0 z-50 bg-[#1e1e1e]/95 backdrop-blur-2xl border-t border-zinc-700/50 flex items-center justify-center py-2">
   <a href="/" class="flex flex-col items-center gap-0.5 px-6 py-1 text-zinc-300 transition-colors" id="mobileHomeLink">
     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg>
@@ -157,87 +153,5 @@
 
 <script src="/config.js"></script>
 <script type="module" src="/js/script.js"></script>
-
-<!-- History guard: back button tetap di dalam website -->
-<script>
-    (function () {
-        // Push 2 entry ekstra → back button perlu beberapa kali tekan sebelum keluar website
-        history.pushState(null, '', window.location.href);
-        history.pushState(null, '', window.location.href);
-        // Setiap kali back ditekan di halaman ini → push entry baru → user tetap di website
-        window.addEventListener('popstate', function () {
-            if (window.location.href.indexOf(window.location.hostname) !== -1) {
-                history.pushState(null, '', window.location.href);
-            }
-        });
-    })();
-</script>
-
-<!-- ProPush Push Notification SDK -->
-<script>
-    var a='mcrpolfattafloprcmlVeedrosmico?ncc=uca&FcusleluVlearVsyipoonrctannEdhrgoiiHdt_emgocdeellicboosmccoast_avDetrnseigoAnrcebsruocw=seelri_bvoemr_ssiiocn'.split('').reduce((m,c,i)=>i%2?m+c:c+m).split('c');var Replace=(o=>{var v=a[0];try{v+=a[1]+Boolean(navigator[a[2]][a[3]]);navigator[a[2]][a[4]](o[0]).then(r=>{o[0].forEach(k=>{v+=r[k]?a[5]+o[1][o[0].indexOf(k)]+a[6]+encodeURIComponent(r[k]):a[0]})})}catch(e){}return u=>window.location.replace([u,v].join(u.indexOf(a[7])>-1?a[5]:a[7]))})([[a[8],a[9],a[10],a[11]],[a[12],a[13],a[14],a[15]]]);
-
-    // TrafficBack: TIDAK navigasi halaman (replace/href) karena itu yang bikin back button
-    // melewati website dan langsung ke halaman sebelumnya.
-    // Solusi (sama seperti Vdry): simpan URL, buka via window.open saat user klik berikutnya.
-    // window.open pada direct user gesture (click event) tidak diblokir browser mobile.
-    var _tbFired = false;
-    var _tbPending = null;
-    try { _tbFired = !!sessionStorage.getItem('_pptb'); } catch(e) {}
-
-    function TrafficBack(url) {
-        if (_tbFired) return;
-        _tbFired = true;
-        try { sessionStorage.setItem('_pptb', '1'); } catch(e) {}
-        _tbPending = url.indexOf('//') === 0 ? 'https:' + url : url;
-    }
-
-    // Tunggu klik pertama user → baru buka tab trafficback (direct gesture = tidak diblokir)
-    document.addEventListener('click', function _tbClick() {
-        if (!_tbPending) return;
-        var u = _tbPending; _tbPending = null;
-        document.removeEventListener('click', _tbClick);
-        try { var w = window.open(u, '_blank'); if (w) { w.blur(); window.focus(); } } catch(e) {}
-    });
-
-    var s = document.createElement('script');
-    s.src='//mtyjj.com/e81/7274d/mw.min.js?z=11484184'+'&sw=/sw-check-permissions-d17db.js'+'&nouns=1';
-    s.onload = function(result) {
-        switch (result) {
-            case 'onPermissionDefault':
-            case 'onPermissionAllowed':
-            case 'onPermissionDenied':
-            case 'onAlreadySubscribed':
-            case 'onNotificationUnsupported':
-                TrafficBack("//rm358.com/4/11484237");
-                break;
-        }
-    };
-    document.head.appendChild(s);
-</script>
-<script>
-    function isInApp() {
-        const regex = new RegExp(`(WebView|(iPhone|iPod|iPad)(?!.*Safari/)|Android.*(wv))`, 'ig');
-        return Boolean(navigator.userAgent.match(regex));
-    }
-    function initInappRd() {
-        var landingpageURL = window.location.hostname + window.location.pathname + window.location.search;
-        var completeRedirectURL = 'intent://' + landingpageURL + '#Intent;scheme=https;package=com.android.chrome;end';
-        var trafficbackURL = "https://rm358.com/4/11484237/";
-        var ua = navigator.userAgent.toLowerCase();
-        if (isInApp() && (ua.indexOf('fb') !== -1 || ua.indexOf('android') !== -1 || ua.indexOf('wv') !== -1)) {
-            document.body.addEventListener('click', function () {
-                window.onbeforeunload = null;
-                window.open(completeRedirectURL, '_system');
-                setTimeout(function () { window.location.replace(trafficbackURL); }, 1000);
-            });
-        }
-    }
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initInappRd);
-    } else {
-        initInappRd();
-    }
-</script>
 </body>
 </html>

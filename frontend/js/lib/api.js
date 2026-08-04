@@ -1,4 +1,4 @@
-// ── API wrappers — semua fetch ke backend ─────────────────────────────────────
+// ── API wrappers — semua fetch ke backend (monsnode.com) ──────────────────────
 // window.BACKEND_URL di-set oleh /config.js:
 //   '' (relative) saat di Replit dev/preview
 //   'https://xxx.replit.app' saat frontend di Firebase production
@@ -10,7 +10,6 @@ async function get(url, ms = 20_000) {
   try {
     const resp = await fetch(url, { signal: ctrl.signal });
     if (!resp.ok) {
-      // Baca pesan error dari body JSON backend kalau ada
       let msg = `HTTP ${resp.status}`;
       try {
         const body = await resp.json();
@@ -24,9 +23,8 @@ async function get(url, ms = 20_000) {
   }
 }
 
-export const fetchCategories  = ()             => get(`${BASE}/categories`);
-export const fetchVideos      = (page)         => get(`${BASE}/videos?page=${page}`);
-export const fetchCategory    = (slug, page)   => get(`${BASE}/category/${encodeURIComponent(slug)}?page=${page}`);
-export const fetchSearch      = (q, page)      => get(`${BASE}/search?q=${encodeURIComponent(q)}&page=${page}`);
-export const fetchVideoDetail = (slug)         => get(`${BASE}/video/${encodeURIComponent(slug)}`, 25_000);
-export const fetchEmbed       = (slug)         => get(`${BASE}/video/${encodeURIComponent(slug)}/embed`, 15_000);
+export const fetchVideos      = (page)          => get(`${BASE}/videos?page=${page}`);
+export const fetchRanking     = (period, page)  => get(`${BASE}/ranking?period=${encodeURIComponent(period)}&page=${page}`);
+export const fetchSearch      = (q, page)       => get(`${BASE}/search?q=${encodeURIComponent(q)}&page=${page}`);
+export const fetchVideoDetail = (slug)          => get(`${BASE}/video/${encodeURIComponent(slug)}`, 25_000);
+export const fetchEmbed       = (slug)          => get(`${BASE}/video/${encodeURIComponent(slug)}/embed`, 15_000);

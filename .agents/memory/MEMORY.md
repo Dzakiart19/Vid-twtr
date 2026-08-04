@@ -1,2 +1,2 @@
-- [BokepHunter scraper](bokephunter-scraper.md) — site scrapes bokepcolmek.me; slug invalid dapat 200+homepage bukan 404; body class tidak ada category-slug; parse dari entry-content
+- [Monsnode scraper](monsnode-scraper.md) — platform diganti ke monsnode.com (Twitter video aggregator); pagination /?page=N-1; video URL dari twjn.php via atob() base64 decode
 - [Backend dep mismatch fixed](backend-deps.md) — node-telegram-bot-api missing from backend/package.json; must be installed there, not just root

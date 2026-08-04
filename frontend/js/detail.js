@@ -1,8 +1,7 @@
-// Detail page — Kampung Bokep
+// Detail page — TweetVid (monsnode.com mirror)
 import { fetchVideoDetail, fetchEmbed }             from './lib/api.js';
 import { buildRelatedCardGrid, buildRelatedCardList } from './lib/cards.js';
 import { escHtml, escAttr }                          from './lib/utils.js';
-import { fireAd, firePendingAd, initAdClickDelegation } from './lib/ads.js';
 
 // ── DOM refs ──────────────────────────────────────────────────────────────────
 const loadingState = document.getElementById('loadingState');
@@ -16,10 +15,6 @@ function getSlug() {
   return m ? m[1] : null;
 }
 
-// ── Fire pending ad dari klik video card (set via localStorage flag) ─────────
-firePendingAd();
-initAdClickDelegation(); // ← pasang event delegation untuk related video cards
-
 // ── Load & render ─────────────────────────────────────────────────────────────
 async function loadDetail() {
   const slug = getSlug();
@@ -31,7 +26,7 @@ async function loadDetail() {
 
   try {
     const data = await fetchVideoDetail(slug);
-    if (!data?.title) throw new Error('Data video tidak valid');
+    if (!data?.slug) throw new Error('Data video tidak valid');
     renderVideo(data);
   } catch (e) {
     showError(e.message);
@@ -50,43 +45,38 @@ function renderVideo(data) {
   videoContent.classList.remove('hidden');
 
   // Meta
-  document.getElementById('pageTitle').textContent   = `${data.title} — Kampung Bokep`;
-  document.getElementById('pageMeta').setAttribute('content', data.description || data.title);
+  const username = data.username || data.title || 'unknown';
+  document.getElementById('pageTitle').textContent   = `@${username} — TweetVid`;
+  document.getElementById('pageMeta').setAttribute('content', `Video Twitter dari @${username}`);
 
   // Thumbnail
   const thumbEl = document.getElementById('playerThumb');
-  if (data.thumbnail) { thumbEl.src = data.thumbnail; thumbEl.alt = data.title; }
+  if (data.thumbnail) { thumbEl.src = data.thumbnail; thumbEl.alt = username; }
   else thumbEl.style.display = 'none';
 
-  // Title & meta
-  document.getElementById('videoTitle').textContent = data.title;
-  const timeSpan = document.querySelector('#videoTime span');
-  if (timeSpan) timeSpan.textContent = data.duration || '';
+  // Username label
+  const titleEl = document.getElementById('videoTitle');
+  if (titleEl) titleEl.innerHTML = `
+    <span class="flex items-center gap-2">
+      <svg class="w-5 h-5 text-blue-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.266 5.638L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/>
+      </svg>
+      @${escHtml(username)}
+    </span>`;
 
-  const postedEl = document.getElementById('videoPosted');
-  if (postedEl) {
-    const s = postedEl.querySelector('span');
-    if (s) s.textContent = data.postedAgo || '';
-    postedEl.classList.toggle('hidden', !data.postedAgo);
-  }
-
-  // Views/likes tidak tersedia — sembunyikan
+  // Hide meta fields (no duration / date / categories from monsnode)
   document.getElementById('videoViews')?.classList.add('hidden');
   document.getElementById('videoLikes')?.classList.add('hidden');
+  document.getElementById('videoTime')?.classList.add('hidden');
+  document.getElementById('videoPosted')?.classList.add('hidden');
+  document.getElementById('videoCategories')?.classList.add('hidden');
+  document.getElementById('videoDesc')?.classList.add('hidden');
 
-  // Categories
-  const catEl = document.getElementById('videoCategories');
-  if (data.categories?.length) {
-    catEl.innerHTML = data.categories.map(c =>
-      `<a href="/?cat=${escAttr(c.slug)}" class="rounded-lg px-2.5 py-1 text-[11px] font-semibold bg-zinc-800/60 text-zinc-300/70 hover:bg-zinc-700/60 border border-zinc-600/30 transition-colors">${escHtml(c.name)}</a>`
-    ).join('');
-  }
-
-  // Description
-  if (data.description) {
-    const descEl = document.getElementById('videoDesc');
-    descEl.textContent = data.description;
-    descEl.classList.remove('hidden');
+  // Tweet link button
+  const tweetLinkEl = document.getElementById('tweetLink');
+  if (tweetLinkEl && data.tweetUrl) {
+    tweetLinkEl.href = data.tweetUrl;
+    tweetLinkEl.classList.remove('hidden');
   }
 
   // ── Player setup ──────────────────────────────────────────────────────
@@ -95,34 +85,31 @@ function renderVideo(data) {
   const noEmbed = document.getElementById('noEmbed');
   const playBtn = document.getElementById('playBtn');
 
-  // Siapkan embed promise — data.embedUrl sudah ada, atau fetch dari /embed
-  const embedPromise = data.embedUrl
-    ? Promise.resolve({ embedUrl: data.embedUrl, type: 'iframe' })
+  // Video URL sudah ada dari backend (dari twjn.php)
+  const videoPromise = data.videoUrl
+    ? Promise.resolve({ embedUrl: data.videoUrl, type: 'direct' })
     : fetchEmbed(data.slug).catch(() => ({ embedUrl: null, type: 'iframe' }));
 
   overlay.addEventListener('click', async () => {
-    fireAd(); // ← iklan saat klik play (direct user gesture)
-
     playBtn.innerHTML = `<svg class="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>`;
 
     try {
-      const { embedUrl, type } = await embedPromise;
-      if (embedUrl) showEmbed(embedUrl, type);
-      else showNoEmbed(data.slug);
-    } catch { showNoEmbed(data.slug); }
+      const { embedUrl, type } = await videoPromise;
+      if (embedUrl) showEmbed(embedUrl, type, data);
+      else showNoEmbed(data);
+    } catch { showNoEmbed(data); }
   });
 
-  function showEmbed(url, type) {
+  function showEmbed(url, type, d) {
     overlay.style.display = 'none';
     frame.classList.remove('hidden');
 
-    const isM3U8 = url.includes('.m3u8');
     const isMP4  = url.includes('.mp4') || url.includes('.webm');
+    const isM3U8 = url.includes('.m3u8');
 
-    if (type === 'direct' || isM3U8 || isMP4) {
-      // Native video / HLS
+    if (type === 'direct' || isMP4 || isM3U8) {
       const video       = document.createElement('video');
       video.controls    = true;
       video.autoplay    = true;
@@ -140,7 +127,6 @@ function renderVideo(data) {
       frame.appendChild(video);
       video.play().catch(() => {});
     } else {
-      // Iframe embed (xvideos, xhamster, fbplay, dll)
       frame.innerHTML = `<iframe
         src="${escAttr(url)}"
         width="100%" height="100%"
@@ -151,11 +137,12 @@ function renderVideo(data) {
     }
   }
 
-  function showNoEmbed(slug) {
+  function showNoEmbed(d) {
     overlay.style.display = 'none';
     noEmbed.classList.remove('hidden');
     noEmbed.classList.add('flex');
-    document.getElementById('watchExternalLink').href = `https://bokepcolmek.me/vids/${slug}/`;
+    const extLink = document.getElementById('watchExternalLink');
+    if (extLink) extLink.href = `https://monsnode.com/v${d.slug}`;
   }
 
   // ── Related videos ────────────────────────────────────────────────────
@@ -182,7 +169,7 @@ document.getElementById('searchForm').addEventListener('submit', e => {
   if (q) window.location.href = `/?q=${encodeURIComponent(q)}`;
 });
 
-// ── Expose ke global (dipanggil dari onclick HTML) ────────────────────────────
+// ── Expose ke global ──────────────────────────────────────────────────────────
 window.loadDetail = loadDetail;
 
 // ── Boot ──────────────────────────────────────────────────────────────────────

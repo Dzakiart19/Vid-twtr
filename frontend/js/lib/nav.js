@@ -1,79 +1,80 @@
-import { fetchCategories } from './api.js';
-import { icon }           from './icons.js';
-import { markAdPending }  from './ads.js';
+// Ranking nav — menggantikan kategori (monsnode tidak punya kategori)
 
-// Shared category map (slug → data) diisi oleh loadAndRenderCategories
-export const catMap = {};
+const RANKING_PERIODS = [
+  { value: '24h', label: '24 Jam', emoji: '⏰' },
+  { value: '3d',  label: '3 Hari', emoji: '📅' },
+  { value: '7d',  label: '1 Minggu', emoji: '📆' },
+];
 
-// ── Load kategori dari API dan render nav ─────────────────────────────────────
-export async function loadAndRenderCategories() {
-  try {
-    const cats     = await fetchCategories();
-    const featured = cats.filter(c => c.featured);
+// ── Render nav items ──────────────────────────────────────────────────────────
+export function loadAndRenderNav(currentRanking) {
+  // Desktop nav
+  const desktopNav = document.getElementById('desktopNav');
+  if (desktopNav) {
+    RANKING_PERIODS.forEach(p => {
+      desktopNav.appendChild(makeDesktopLink(p, currentRanking));
+    });
+  }
 
-    // Isi catMap
-    cats.forEach(c => { catMap[c.slug] = c; });
-
-    // Desktop nav — kategori featured
-    const desktopNav = document.getElementById('desktopNav');
-    if (desktopNav) {
-      featured.forEach(c => desktopNav.appendChild(makeFeaturedLink(c)));
-    }
-
-    // Mobile sidebar — semua kategori
-    const sidebarNav = document.getElementById('sidebarNav');
-    if (sidebarNav) {
-      cats.forEach(c => sidebarNav.appendChild(makeSidebarLink(c)));
-    }
-  } catch (e) {
-    console.warn('[nav] failed to load categories:', e.message);
+  // Mobile sidebar
+  const sidebarNav = document.getElementById('sidebarNav');
+  if (sidebarNav) {
+    RANKING_PERIODS.forEach(p => {
+      sidebarNav.appendChild(makeSidebarLink(p, currentRanking));
+    });
   }
 }
 
-// ── Highlight active links ────────────────────────────────────────────────────
-export function updateActiveStates(currentCat) {
-  document.querySelectorAll('.cat-link').forEach(a => {
-    const on = a.dataset.cat === currentCat;
-    a.classList.toggle('bg-zinc-700/60',     on);
-    a.classList.toggle('text-white',         on);
-    a.classList.toggle('border-red-500/50', on);
-    a.classList.toggle('bg-zinc-800/40',    !on);
-    a.classList.toggle('text-zinc-300/70',  !on);
-    a.classList.toggle('border-zinc-600/30',!on);
+// ── Update active states ──────────────────────────────────────────────────────
+export function updateActiveStates(currentRanking) {
+  document.querySelectorAll('.ranking-link').forEach(a => {
+    const on = a.dataset.ranking === currentRanking;
+    a.classList.toggle('bg-zinc-700/60',      on);
+    a.classList.toggle('text-white',           on);
+    a.classList.toggle('border-blue-500/50',  on);
+    a.classList.toggle('bg-zinc-800/40',      !on);
+    a.classList.toggle('text-zinc-300/70',    !on);
+    a.classList.toggle('border-zinc-600/30',  !on);
   });
 
-  document.querySelectorAll('.sidebar-cat-link').forEach(a => {
-    const on = a.dataset.cat === currentCat;
-    a.classList.toggle('text-white',         on);
-    a.classList.toggle('bg-zinc-700/40',     on);
-    a.classList.toggle('text-zinc-300/60',  !on);
+  document.querySelectorAll('.sidebar-ranking-link').forEach(a => {
+    const on = a.dataset.ranking === currentRanking;
+    a.classList.toggle('text-white',        on);
+    a.classList.toggle('bg-zinc-700/40',    on);
+    a.classList.toggle('text-zinc-300/60', !on);
   });
 
   const homeLink = document.getElementById('mobileHomeLink');
   if (homeLink) {
-    const homeActive = !currentCat;
-    homeLink.classList.toggle('text-zinc-300',   homeActive);
-    homeLink.classList.toggle('text-zinc-500/60',!homeActive);
+    const homeActive = !currentRanking;
+    homeLink.classList.toggle('text-zinc-300',    homeActive);
+    homeLink.classList.toggle('text-zinc-500/60', !homeActive);
   }
 }
 
 // ── Link builders ─────────────────────────────────────────────────────────────
-function makeFeaturedLink(c) {
+function makeDesktopLink(p, active) {
   const a = document.createElement('a');
-  a.href  = `/?cat=${c.slug}`;
-  a.dataset.cat = c.slug;
-  a.className   = 'cat-link shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all border border-zinc-600/30 bg-zinc-800/40 text-zinc-300/70 hover:bg-zinc-700/40 hover:text-zinc-100';
-  a.innerHTML   = `${icon(c.icon, 'w-3.5 h-3.5 shrink-0')}<span>${c.name}</span>`;
-  a.addEventListener('click', () => markAdPending()); // ← iklan saat pilih kategori
+  a.href           = `/?ranking=${p.value}`;
+  a.dataset.ranking = p.value;
+  a.className      = `ranking-link shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all border ${
+    active === p.value
+      ? 'border-blue-500/50 bg-zinc-700/60 text-white'
+      : 'border-zinc-600/30 bg-zinc-800/40 text-zinc-300/70 hover:bg-zinc-700/40 hover:text-zinc-100'
+  }`;
+  a.innerHTML = `<span>${p.emoji}</span><span>${p.label}</span>`;
   return a;
 }
 
-function makeSidebarLink(c) {
+function makeSidebarLink(p, active) {
   const a = document.createElement('a');
-  a.href  = `/?cat=${c.slug}`;
-  a.dataset.cat = c.slug;
-  a.className   = 'sidebar-cat-link flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-zinc-300/60 hover:bg-zinc-700/40 hover:text-white transition-colors';
-  a.innerHTML   = `<span class="w-4 h-4 shrink-0 opacity-70">${icon(c.icon, 'w-4 h-4')}</span><span>${c.name}</span>`;
-  a.addEventListener('click', () => markAdPending()); // ← iklan saat pilih kategori
+  a.href           = `/?ranking=${p.value}`;
+  a.dataset.ranking = p.value;
+  a.className      = `sidebar-ranking-link flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
+    active === p.value
+      ? 'text-white bg-zinc-700/40'
+      : 'text-zinc-300/60 hover:bg-zinc-700/40 hover:text-white'
+  }`;
+  a.innerHTML = `<span>${p.emoji}</span><span>${p.label}</span>`;
   return a;
 }
