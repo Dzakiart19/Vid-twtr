@@ -7,7 +7,14 @@ const MAX_PAGE = 200;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function buildTotalPages(html, page) {
+// Monsnode sometimes returns "Data does not exist." (21 bytes) for empty pages
+function isEmptyResponse(html) {
+  return !html || html.trim().length < 50 || html.includes('Data does not exist');
+}
+
+function buildTotalPages(html, page, videoCount) {
+  // If this page has no videos, there's nothing beyond it
+  if (videoCount === 0) return page;
   return hasMorePages(html) ? page + 5 : page;
 }
 
@@ -20,11 +27,14 @@ async function scrapeHomepage(page = 1) {
   // monsnode: page 1 = /, page N = /?page=N-1
   const url = page === 1 ? `${BASE_URL}/` : `${BASE_URL}/?page=${page - 1}`;
   const html = await fetchPage(url);
+
+  if (isEmptyResponse(html)) return { videos: [], totalPages: page, page };
+
   const videos = parseVideoCards(html);
 
   return {
     videos,
-    totalPages: buildTotalPages(html, page),
+    totalPages: buildTotalPages(html, page, videos.length),
     page,
   };
 }
@@ -39,11 +49,14 @@ async function scrapeRanking(period = '24h', page = 1) {
   const base = `${BASE_URL}/?ranking=1&period=${period}`;
   const url  = page === 1 ? base : `${base}&page=${page - 1}`;
   const html = await fetchPage(url);
+
+  if (isEmptyResponse(html)) return { videos: [], totalPages: page, page, period };
+
   const videos = parseVideoCards(html);
 
   return {
     videos,
-    totalPages: buildTotalPages(html, page),
+    totalPages: buildTotalPages(html, page, videos.length),
     page,
     period,
   };
@@ -58,11 +71,14 @@ async function scrapeSearch(q, page = 1) {
   const base = `${BASE_URL}/search.php?search=${encodeURIComponent(q)}&u=ja`;
   const url  = page === 1 ? base : `${base}&page=${page - 1}`;
   const html = await fetchPage(url);
+
+  if (isEmptyResponse(html)) return { videos: [], totalPages: page, page, q };
+
   const videos = parseVideoCards(html);
 
   return {
     videos,
-    totalPages: buildTotalPages(html, page),
+    totalPages: buildTotalPages(html, page, videos.length),
     page,
     q,
   };
