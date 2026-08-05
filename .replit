@@ -10,7 +10,7 @@ expertMode = true
 
 [userenv.shared]
 FRONTEND_URL = "https://x-pornhub.web.app"
-REPLIT_BACKEND_URL = "https:/powerful-wet-queries--iop31zeyq.replit.app"
+REPLIT_BACKEND_URL = "https://powerful-wet-queries--iop31zeyq.replit.app"
 
 [userenv.development]
 PORT = "5000"
