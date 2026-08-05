@@ -2,8 +2,6 @@
 // Tidak perlu package eksternal. Bekerja per-IP, per-window.
 // Cukup untuk satu proses Node.js (Replit single-process).
 
-const store = new Map(); // key: ip → { count, windowStart }
-
 /**
  * createRateLimit({ windowMs, max, message })
  * @param {number} windowMs  - ukuran window (ms), default 60 detik
@@ -11,6 +9,10 @@ const store = new Map(); // key: ip → { count, windowStart }
  * @param {string} message   - pesan error saat limit tercapai
  */
 function createRateLimit({ windowMs = 60_000, max = 60, message = 'Terlalu banyak permintaan. Coba lagi nanti.' } = {}) {
+  // Setiap instance punya store-nya sendiri — jangan taruh di module scope
+  // supaya apiLimit dan thumbLimit tidak saling berbagi counter per-IP.
+  const store = new Map(); // key: ip → { count, windowStart }
+
   // Bersihkan entry lama setiap 1 window agar tidak memory leak
   const cleanup = setInterval(() => {
     const now = Date.now();
