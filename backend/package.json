@@ -1,7 +1,7 @@
 {
-  "name": "kampung-bokep-backend",
+  "name": "x-video-tools-backend",
   "version": "1.0.0",
-  "description": "Backend scraper & API proxy untuk Kampung Bokep",
+  "description": "Backend scraper & API proxy untuk X (Twitter) Video Tools",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",

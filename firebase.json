@@ -13,16 +13,16 @@
     ],
     "headers": [
       {
-        "source": "/config.js",
-        "headers": [{ "key": "Cache-Control", "value": "no-store" }]
-      },
-      {
         "source": "**/*.@(js|css)",
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
       },
       {
         "source": "**/*.@(png|jpg|jpeg|svg|ico|webp)",
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+      },
+      {
+        "source": "/config.js",
+        "headers": [{ "key": "Cache-Control", "value": "no-store" }]
       }
     ]
   }
