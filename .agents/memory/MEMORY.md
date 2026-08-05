@@ -2,3 +2,4 @@
 - [Backend dependency resolution](backend-deps.md) — deps di-resolve dari root node_modules; tambah package baru ke backend/package.json + npm install dari root
 - [Monetization (Hilltopads)](monetization-hilltopads.md) — active ad zones table (popunder/banner/video-slider/VAST) + why VAST tag URL is hardcoded server-side, not a query param
 - [SEO & Analytics](seo-analytics.md) — sitemap/robots dynamic routes (seo.js sebelum express.static), GTM+GA4 IDs, GSC verified, deploy.sh patches SEO placeholders
+- [Express 5 wildcard routing](express5-wildcards.md) — `/api/*` crash di production (Express 5); gunakan `/api` (prefix) bukan wildcard untuk router.use catch-all

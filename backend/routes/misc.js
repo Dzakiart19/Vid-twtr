@@ -23,7 +23,7 @@ router.get('/detail', (_req, res) => res.sendFile(path.join(FRONTEND, 'detail.ht
 router.get('/video/:slug', (_req, res) => res.sendFile(path.join(FRONTEND, 'detail.html')));
 
 // ── Catch-all 404 ──────────────────────────────────────────────────────────────
-router.use('/api/*', (_req, res) => {
+router.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Endpoint tidak ditemukan' });
 });
 router.use((_req, res) => {
