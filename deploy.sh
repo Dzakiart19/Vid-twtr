@@ -43,7 +43,7 @@ else
 fi
 
 echo ""
-echo "[1/4] Backend ($BACKEND_LABEL): $BACKEND_URL"
+echo "[1/5] Backend ($BACKEND_LABEL): $BACKEND_URL"
 
 # ── Tentukan SITE_URL (domain Firebase Hosting) ───────────────────────
 # Prioritas 1: env var SITE_URL
@@ -77,23 +77,42 @@ restore_all() {
       mv "frontend/${f}.bak" "frontend/${f}"
     fi
   done
+  # Hapus sitemap-videos.xml yang digenerate (bukan file tracked di git)
+  rm -f "frontend/sitemap-videos.xml"
   echo " File SEO dikembalikan ke placeholder."
 }
 trap restore_all EXIT
 
 # Patch config.js
 sed -i "s|__REPLIT_BACKEND_URL__|${BACKEND_URL}|g" "$CONFIG"
-echo "[2/4] config.js sudah di-patch dengan URL backend."
+echo "[2/5] config.js sudah di-patch dengan URL backend."
 
 # Patch SEO static files
 for f in frontend/robots.txt frontend/sitemap.xml frontend/sitemap-pages.xml; do
   sed -i "s|__SITE_URL__|${SITE_URL}|g"  "$f"
   sed -i "s|__LASTMOD__|${LASTMOD}|g"    "$f"
 done
-echo "[3/4] robots.txt & sitemap files di-patch dengan Site URL."
+echo "[3/5] robots.txt & sitemap files di-patch dengan Site URL."
+
+# ── Generate sitemap-videos.xml dari backend ─────────────────────────
+# Penting: Firebase tidak bisa serve sitemap-videos.xml secara dinamis,
+# jadi kita generate statis dari endpoint Replit sebelum deploy.
+echo "[4/5] Generate sitemap-videos.xml dari backend..."
+HTTP_STATUS=$(curl -s -o "frontend/sitemap-videos.xml" \
+  -w "%{http_code}" \
+  --max-time 60 \
+  "${BACKEND_URL}/sitemap-videos.xml")
+
+if [ "$HTTP_STATUS" = "200" ]; then
+  VIDEO_COUNT=$(grep -c "<loc>" "frontend/sitemap-videos.xml" 2>/dev/null || echo "0")
+  echo "     sitemap-videos.xml OK — ${VIDEO_COUNT} URL video"
+else
+  echo " ⚠️  sitemap-videos.xml gagal (HTTP $HTTP_STATUS) — deploy tanpa file ini"
+  rm -f "frontend/sitemap-videos.xml"
+fi
 
 # ── Deploy ke Firebase Hosting ────────────────────────────────────────
-echo "[4/4] Deploying ke Firebase Hosting (project: x-pornhub)..."
+echo "[5/5] Deploying ke Firebase Hosting (project: x-pornhub)..."
 
 npx firebase-tools deploy --only hosting --project x-pornhub
 
